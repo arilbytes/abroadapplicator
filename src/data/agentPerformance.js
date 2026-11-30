@@ -20,3 +20,14 @@ export const AGENT_GROUPS = [
     ['Kabir Anand', 'Jaipur', '1'], ['Simran Kaur', 'Noida', '2'], ['Dev Malhotra', 'Delhi', '3'],
     ['Nikhil Rao', 'Pune', '3'], ['Pranav Joshi', 'Delhi', '4'] ] },
 ]
+
+export const EMPLOYEE_GROUPS = [
+  { title: 'Top Performing Employees', metric: 'tasks done', rows: [
+    ['Karan Mehta', 'Delhi · Operations', '48'], ['Rohan Das', 'Mumbai · Operations', '44'],
+    ['Vikram Joshi', 'Pune · Verification', '41'], ['Arjun Sethi', 'Delhi · Applications', '38'],
+    ['Sanjay Gill', 'Mumbai · Verification', '35'] ] },
+  { title: 'Worst Performing Employees', metric: 'tasks done', tone: 'low', rows: [
+    ['Nitin Verma', 'Noida · Operations', '6'], ['Pooja Rawat', 'Jaipur · Verification', '9'],
+    ['Amit Saini', 'Delhi · Applications', '11'], ['Kiran Patel', 'Mumbai · Operations', '12'],
+    ['Rekha Menon', 'Pune · Applications', '14'] ] },
+]

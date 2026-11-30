@@ -26,6 +26,7 @@
 import { Kpis, Panel, Chart, Alerts, RecentStudents } from '../../components'
 import config from './config'
 import TopPerformers from '../admin/TopPerformers/TopPerformers'
+import { EMPLOYEE_GROUPS } from '../../data/agentPerformance'
 import { AGENT_GROUPS } from '../../data/agentPerformance'
 import TaskLists from '../admin/TaskLists/TaskLists'
 import '../admin/AdminDashboard.css'
@@ -37,7 +38,7 @@ export default function AgentDashboard() {
         <Kpis groups={config.kpiGroups} />
         <TaskLists role="employee" />
       </div>
-      <TopPerformers title="Employee Performance" groups={AGENT_GROUPS} />
+      <TopPerformers title="Employee Performance" groups={EMPLOYEE_GROUPS} />
       <div className="grid2">
         <Panel title="Applications by month"><Chart /></Panel>
         <Panel title="Needs attention" action="View all"><Alerts /></Panel>
