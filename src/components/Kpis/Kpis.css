@@ -29,5 +29,5 @@
 .kpi-split span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* alternating top border: black, blue, black, blue... (restarts in each group) */
-.kpis .kpi:nth-child(odd){border-top-color:#2563EB}
+.kpis .kpi:nth-child(odd){border-top-color: #2563EB}
 .kpis .kpi:nth-child(even){border-top-color:#2563EB}

@@ -15,6 +15,7 @@ export default {
     "Applications",
     "Commercial Overview",
     "Reports",
+    'Sales',
     "Enquiries",
     "Announcements showcase",
     "Roles & Permissions",

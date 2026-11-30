@@ -88,6 +88,7 @@ export default {
     'Applications',
     'Commercial Overview',
     'Reports',
+    'Sales',
     'Announcements',
     'Roles & Permissions',
     'Essential Data',
@@ -121,16 +122,16 @@ export default {
       ],
     },
     {
-      title: 'Loans',
+      title: 'Education Loans',
       items: [
         ['Total Enquiry', '2,418', 'Total'],
         ['Loan Applied', '2,987', 'Total'],
-        ['Case Accepted', '278', 'Pre-Sanction'],
-        ['Case Rejected', '612', 'Pre-Sanction'],
-        ['Loan Sanctured', '612', 'Total'],
+        ['Case Accepted', '278', 'Pre-Sanctioned'],
+        ['Case Rejected', '612', 'Pre-Sanctioned'],
+        ['Loan Sanctioned', '612', 'Total'],
         ['Loan Disbursed', '420', 'Total'],
-        ['Loan Rejected', '12', 'Post-Sanction'],
-        ['Loan Revoked', '41', 'Post-Sanction'],
+        ['Loan Rejected', '12', 'Post-Sanctioned'],
+        ['Loan Revoked', '41', 'Post-Sanctioned'],
         ['Loan Negotiation', '61', 'Post-Disbursal'],
       ],
     },
@@ -139,13 +140,13 @@ export default {
       items: [
         ['Preparatory Stage', '2,418', 'Total' ],
         ['Pending from student', '2,987', 'Total'],
-        ['Appointment Booked', '278', 'Total' ],
+        ['Appointment Booking Pending', '278', 'Total' ],
         ['Appointment Pending', '612', 'Total' ],
         ['Visa Applied', '612', 'Total'],
         ['Visa Received', '420', 'Total'],
         ['Visa Rejected', '12', 'Total'],
-        ['Visa Re-appeal', '41', 'Total '],
-        ['Visa Re-apply', '61','Total'],
+        ['Visa Re-Appeal', '41', 'Total '],
+        ['Visa Re-Apply', '61','Total'],
       ],
     },
 
@@ -220,7 +221,7 @@ export default {
     // =========================================
 
     {
-      title: 'Revenue & outstanding',
+      title: 'Commercial Overview',
       items: [
 
         // Monthly target: ₹68,000

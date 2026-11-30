@@ -27,7 +27,6 @@ import { Kpis, Panel, Chart, Alerts, RecentStudents } from '../../components'
 import config from './config'
 import TopPerformers from '../admin/TopPerformers/TopPerformers'
 import { EMPLOYEE_GROUPS } from '../../data/agentPerformance'
-import { AGENT_GROUPS } from '../../data/agentPerformance'
 import TaskLists from '../admin/TaskLists/TaskLists'
 import '../admin/AdminDashboard.css'
 

@@ -163,6 +163,7 @@ export default {
     'Applications',
     'Commercial Overview',
     'Reports',
+    'Sales',
     'Announcements',
     // 'Commercial Payments',
     'UniProg Search Engine',
