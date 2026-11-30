@@ -269,6 +269,7 @@
   object-position: center bottom;
 
   opacity: 0.12;
+  transform: translateX(-10px);
 }
 
 /* =========================================

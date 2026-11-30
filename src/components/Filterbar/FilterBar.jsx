@@ -1,4 +1,4 @@
-import './FilterBar.css'
+import './Filterbar.css'
 import { useFilters } from '../../context/FilterContext'
 import { FILTER_OPTIONS } from '../../data/filters'
 

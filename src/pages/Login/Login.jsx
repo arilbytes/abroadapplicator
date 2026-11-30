@@ -47,7 +47,7 @@ export default function Login({ onLogin }) {
         <section className="login-card">
 
           <div className="login-heading">
-            <h2>Sign in to JCG Portal</h2>
+            <h2>Sign in to Abroad Applicator</h2>
             <p>Welcome back! Please enter your credentials.</p>
           </div>
 
