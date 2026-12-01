@@ -16,7 +16,7 @@ export default function FilterBar() {
         </label>
       ))}
       {active && <button className="link" onClick={reset}>Reset</button>}
-      <span className="muted small filter-note">Applies to Recent students and Top performing</span>
+      {/* <span className="muted small filter-note">Applies to Recent students and Top performing</span> */}
     </div>
   )
 }

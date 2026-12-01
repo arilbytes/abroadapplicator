@@ -17,10 +17,20 @@
 // showTo (optional): which views may see this person. Leave it out to show them to everyone.
 // Keys: 'admin' = Founder, 'manager' = Manager, 'lead' = Team Lead, 'employee' = Employee
 export const REGIONAL_MANAGERS = [
-  { name: 'Pinki Thakur', role: 'Recruitment – HR', phone: '+91 7303027614', city: 'Delhi', email: 'pinkithakur@gmail.com', showTo: ['admin', 'manager'] },
-  { name: 'Shabana', role: 'Manager – GM', phone: '+91 7758937523', city: 'Delhi', email: 'shabana@gmail.com', showTo: ['admin'] },
-  { name: 'Mr. Tejas', role: 'Founder – CEO', phone: '+91 7303020940', city: 'Delhi', email: 'journeyconsultation@gmail.com', showTo: ['admin', 'manager'] },
+  { name: 'User 1', role: 'Recruitment – HR', phone: '+91 7303027614', city: 'Delhi', email: 'pinkithakur@gmail.com', showTo: ['admin', 'manager'] },
+  { name: 'User 2', role: 'Manager – GM', phone: '+91 7758937523', city: 'Delhi', email: 'shabana@gmail.com', showTo: ['admin'] },
+]
+export const JCG_TEAM = [
+  { name: 'Harsh', role: 'Relational Manager', phone: '+91 7303027614', city: 'Delhi', email: 'pinkithakur@gmail.com', showTo: ['admin', 'manager'] },
+  { name: 'Pinki', role: 'Relational Manager', phone: '+91 7758937523', city: 'Delhi', email: 'shabana@gmail.com', showTo: ['admin'] },
+  { name: 'User 3', role: 'Sales Manager', phone: '+91 7303020940', city: 'Delhi', email: 'journeyconsultation@gmail.com', showTo: ['admin', 'manager'] },
+  { name: 'Shabana', role: 'General Manager', phone: '+91 7303020940', city: 'Delhi', email: 'journeyconsultation@gmail.com', showTo: ['admin', 'manager'] },
 ]
 
+// export const JCG_OFFICE2 = [
+//   { name: 'Aril', role: 'SDE', phone: '+91 9891793689', city: 'Delhi', email: 'arilansaribiz@gmail.com'}
+//   { name: 'Ankur', role: }
+// ]
 // Returns the people a given view may see
 export const contactsFor = role => REGIONAL_MANAGERS.filter(p => !p.showTo || p.showTo.includes(role))
+

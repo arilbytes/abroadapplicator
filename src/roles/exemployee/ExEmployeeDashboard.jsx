@@ -30,6 +30,7 @@ import TopPerformers from '../admin/TopPerformers/TopPerformers'
 import { AGENT_GROUPS } from '../../data/agentPerformance'
 import { Panel, Chart, Alerts, RecentStudents, ContactGrid } from '../../components'
 import { REGIONAL_MANAGERS } from '../../data/regionalManagers'
+import { JCG_TEAM } from '../../data/regionalManagers'
 import DashboardTop from '../admin/DashboardTop/DashboardTop'
 import config from './config'
 
@@ -46,6 +47,7 @@ export default function ExEmployeeDashboard() {
       </div>
       <RecentStudents />
       <ContactGrid title="Contact regional manager" people={REGIONAL_MANAGERS} />
+      <ContactGrid title="Contact Journey Consulting Group" people={JCG_TEAM} />
     </>
   )
 }
