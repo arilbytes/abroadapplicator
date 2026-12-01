@@ -1,0 +1,11 @@
+.mini-cal{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.mini-cal header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;color:var(--navy)}
+.mini-cal header button{background:none;border:0;font-size:18px;line-height:1;padding:2px 8px;color:var(--mute)}
+.mini-cal header button:hover{color:var(--primary)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-dow{font-size:11px;font-weight:600;color:var(--mute);padding:4px 0}
+.cal-day{aspect-ratio:1;border:1px solid transparent;background:none;border-radius:50%;font-size:12px;color:var(--black);padding:0}
+.cal-day:hover{background:var(--bg)}
+.cal-day.today{border-color:var(--primary);font-weight:600}
+.cal-day.picked{background:var(--primary);border-color:var(--primary);color:var(--white)}
+@media(max-width:1279px){.mini-cal{max-width:360px}}
