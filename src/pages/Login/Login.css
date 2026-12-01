@@ -3,13 +3,29 @@
    JCG LOGIN PAGE - DESKTOP DESIGN
 ========================================= */
 
-.login-page {
+/* .login-page {
   min-height: 100vh;
   width: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: #ffffff;
+  font-family: inherit;
+  isolation: isolate;
+} */
+
+.login-page {
+  height: 100vh;
+  min-height: 100vh;
+  width: 100%;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
   background: #ffffff;
   font-family: inherit;
   isolation: isolate;
@@ -31,13 +47,28 @@
    MAIN LOGIN SECTION
 ========================================= */
 
-.login-main {
+/* .login-main {
   flex: 1;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 24px 180px;
+  position: relative;
+  z-index: 1;
+} */
+
+.login-main {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 24px;
+
   position: relative;
   z-index: 1;
 }
@@ -243,10 +274,40 @@
    LOGIN FOOTER / MONUMENT GRAPHIC
 ========================================= */
 
-.login-footer {
+/* .login-footer {
   position: absolute;
   bottom: -185px;
   left: 0;
+  width: 100%;
+  height: auto;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.login-footer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+
+  object-fit: contain;
+  object-position: center bottom;
+
+  opacity: 0.12;
+  transform: translateX(-10px);
+} */
+
+.login-footer {
+  position: absolute;
+  bottom: -195px;
+  left: 0;
+
   width: 100%;
   height: auto;
 
@@ -276,9 +337,33 @@
    RESPONSIVE DESIGN
 ========================================= */
 
-@media (max-width: 600px) {
+/* @media (max-width: 600px) {
   .login-main {
     padding: 30px 18px 140px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
+    gap: 25px;
+  }
+
+  .login-heading h2 {
+    font-size: 23px;
+  }
+
+  .login-footer {
+    bottom: -100px;
+  }
+} */
+
+@media (max-width: 600px) {
+  .login-page {
+    min-height: 100svh;
+    height: 100svh;
+  }
+
+  .login-main {
+    padding: 20px 18px;
   }
 
   .login-card {

@@ -27,10 +27,6 @@ export const JCG_TEAM = [
   { name: 'Shabana', role: 'General Manager', phone: '+91 7303020940', city: 'Delhi', email: 'journeyconsultation@gmail.com', showTo: ['admin', 'manager'] },
 ]
 
-// export const JCG_OFFICE2 = [
-//   { name: 'Aril', role: 'SDE', phone: '+91 9891793689', city: 'Delhi', email: 'arilansaribiz@gmail.com'}
-//   { name: 'Ankur', role: }
-// ]
 // Returns the people a given view may see
 export const contactsFor = role => REGIONAL_MANAGERS.filter(p => !p.showTo || p.showTo.includes(role))
 
