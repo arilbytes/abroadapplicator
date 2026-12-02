@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './UniProgSearch.css'
 import { Panel } from '../../components'
+import AdvancedFilters from './AdvancedFilters'
 import { INTAKES, NATIONALITIES, STATES_BY_NATIONALITY } from '../../data/uniprog'
 
 const ICONS = {
@@ -59,7 +60,9 @@ export default function UniProgSearch() {
         <Select icon="nationality" label="Student's Nationality" value={f.nationality} onChange={v => set('nationality', v)} options={NATIONALITIES} />
         <Select icon="state" label="Student's State" value={f.state} onChange={v => set('state', v)} options={states} disabled={!states.length} />
         <button className="btn"><Icon name="search" /> Search</button>
+
       </form>
+      <AdvancedFilters />
 
       {searched && (
         <Panel title="Search results">

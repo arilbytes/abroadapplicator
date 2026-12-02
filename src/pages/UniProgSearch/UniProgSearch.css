@@ -9,6 +9,5 @@
 .us-search .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px}
 .us-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .us-hi{color:var(--primary)}
-.content:has(.us-welcome) .page-head h1{font-weight:700}
 @media(max-width:1279px){.us-search{grid-template-columns:repeat(2,minmax(0,1fr))}.us-search .btn{grid-column:1/-1}}
 @media(max-width:600px){.us-search{grid-template-columns:1fr}.us-actions>.btn,.us-actions-right,.us-actions-right .btn{width:100%}.us-welcome{font-size:20px}}

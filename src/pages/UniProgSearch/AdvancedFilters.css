@@ -1,0 +1,32 @@
+/* .af{display:flex;flex-direction:column;gap:12px}
+.af-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.af-col{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.af-col h3{font-size:14px;color:var(--navy)}
+.af-body{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.af-checks{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
+.af-check{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-weight:400;font-size:13px}
+.af-check input{width:16px;height:16px;min-height:0;padding:0;margin-top:2px;flex:none;accent-color:var(--primary)}
+.af-applied{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media(max-width:1279px){.af-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.af-grid{grid-template-columns:1fr}} */
+
+.af{display:flex;flex-direction:column;gap:12px}
+.af-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.af-col{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.af-col h3{font-size:14px;color:var(--navy)}
+
+/* NEW: header row holding the title + funnel apply button */
+.af-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px}
+
+/* NEW: small blue funnel button */
+.af-apply-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;min-height:0;flex:none;border:none;border-radius:6px;background:var(--primary);color:#fff;cursor:pointer;transition:background .15s ease}
+.af-apply-btn:hover{background:var(--navy)}
+.af-apply-btn svg{width:14px;height:14px;display:block}
+
+.af-body{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.af-checks{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding-left:4px;padding-right:4px} /* CHANGED: added left padding so checkbox is fully visible */
+.af-check{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-weight:400;font-size:13px;padding-left:2px} /* CHANGED: small left padding */
+.af-check input{width:16px;height:16px;min-height:0;padding:0;margin-top:2px;flex:none;accent-color:var(--primary);margin-left:0} /* CHANGED: reset margin so it hugs the padding */
+.af-applied{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media(max-width:1279px){.af-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.af-grid{grid-template-columns:1fr}}

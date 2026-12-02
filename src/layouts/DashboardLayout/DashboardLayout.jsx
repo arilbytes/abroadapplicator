@@ -168,6 +168,7 @@ export default function DashboardLayout({ role, setRole, onLogout }) {
   const [page, setPage] = useState(0)
   const [open, setOpen] = useState(false)
   const Page = pages?.[nav[page]] || SHARED_PAGES[nav[page]] // optional custom page (see roles/index.js)
+  const hideHeader = Page === UniProgSearch // this page has its own heading
   return (
     <div className="shell">
       {open && <div className="backdrop" onClick={() => setOpen(false)} />}
@@ -176,18 +177,20 @@ export default function DashboardLayout({ role, setRole, onLogout }) {
         <Topbar role={role} onRoleChange={k => { setRole(k); setPage(0) }} onMenu={() => setOpen(!open)} onLogout={onLogout} />
         <main className="content">
           {page === 0 && qrCard && <QrCard />}
-          <div className="page-head">
-            <h1>{page === 0 ? title : nav[page]}</h1>
-            {!Page && (
-              <div className="actions">
-                <button className="btn ghost">Export</button>
-                {page === 0 && <button className="btn ghost flywire-btn">Pay fees via Flywire</button>}
-                {page === 0 && role === 'agent' && <button className="btn">Request Shortlisting</button>}
-                {page === 0 && <button className="btn">{role === 'student' ? 'Upload document' : 'Add student'}</button>}
-                {page === 0 && ['admin', 'manager', 'employee', 'exemployee'].includes(role) && <button className="btn">Add agent</button>}
-              </div>
-            )}
-          </div>
+          {!hideHeader && (
+            <div className="page-head">
+              <h1>{page === 0 ? title : nav[page]}</h1>
+              {!Page && (
+                <div className="actions">
+                  <button className="btn ghost">Export</button>
+                  {page === 0 && <button className="btn ghost flywire-btn">Pay fees via Flywire</button>}
+                  {page === 0 && role === 'agent' && <button className="btn">Request Shortlisting</button>}
+                  {page === 0 && <button className="btn">{role === 'student' ? 'Upload document' : 'Add student'}</button>}
+                  {page === 0 && ['admin', 'manager', 'employee', 'exemployee'].includes(role) && <button className="btn">Add agent</button>}
+                </div>
+              )}
+            </div>
+          )}
           {page === 0 ? <Dashboard /> : Page ? <Page /> : <ListPage name={nav[page]} />}
         </main>
       </div>
