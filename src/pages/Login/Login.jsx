@@ -31,7 +31,7 @@
 import { useState } from 'react'
 import './Login.css'
 import ROLES from '../../roles'
-import monuments from '../../assets/jcg-monuments.png'
+import monuments from '../../assets/monuments_gap1px.png'
 
 export default function Login({ onLogin }) {
   const [role, setRole] = useState('admin')

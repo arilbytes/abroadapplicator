@@ -305,7 +305,8 @@
 
 .login-footer {
   position: absolute;
-  bottom: -195px;
+  /* bottom: -195px; */
+  bottom: -115px;
   left: 0;
 
   width: 100%;

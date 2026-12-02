@@ -8,7 +8,7 @@ export default function DashboardTop({ role, groups, showFilters = true, showCom
   return (
     <div className="admin-top">
       <div className="admin-top-main">
-        {showFilters && <FilterBar />}
+        {showFilters && <FilterBar />}  
         <Kpis groups={groups} />
       </div>
       <div className="admin-top-side">

@@ -24,11 +24,13 @@ write backend and make it scalable in the future, and ultimately design the mast
 production ready usage.
 
 
-oushi
-did allat by mistake again?
-
-who am I to say it's over
-I js feel bad for your actions
 
 
 The filter div should be only till the kpis cards only like where the kpi cards ends under the students & enrolments. 2) Using the space remained from filter bar div width adjustmen, place a calender just above Today's task table 
+
+In the sidebar I've created something UniProg Search Engine for every user's view, context for UiProg Search Egine is
+Engine is that it is an advance search engine for everyone to filter the best university abroad according to their profile/background/requirement, These are the things which will
+be there in the UniProg Search Engine sidebar feature while maintaining the current ui of the project :
+1) Heading with centre allignment which says "Welcome! To the most trusted & Advance Global Institution Application System" 
+2) At the very left start a button called "Register the student" and parallel to that at the right side two buttons called "Request for shortlisting" and "Request for application"
+3) Primary search navbar with these things with respective icons inside the input fields  :  1) Search Programs 2) Intake (with dropdown) 3) Year(with dropdown) 4) Student's Nationality(with dropdown) 5) Student's State (with dropdown). ends with a search button
