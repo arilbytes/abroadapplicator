@@ -28,5 +28,16 @@
 .af-check{display:flex;flex-direction:row;align-items:flex-start;gap:8px;font-weight:400;font-size:13px;padding-left:2px} /* CHANGED: small left padding */
 .af-check input{width:16px;height:16px;min-height:0;padding:0;margin-top:2px;flex:none;accent-color:var(--primary);margin-left:0} /* CHANGED: reset margin so it hugs the padding */
 .af-applied{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* ===== Quick Filters ===== */
+.af-quick{display:flex;flex-direction:column;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px}
+.af-quick h3{font-size:14px;color:var(--navy)}
+.af-quick-pills{display:flex;flex-wrap:wrap;gap:8px}
+.af-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--white);color:var(--navy);font-size:12.5px;font-weight:500;cursor:pointer;transition:background .15s ease, border-color .15s ease, color .15s ease;line-height:1.2;white-space:nowrap}
+.af-pill:hover{border-color:var(--primary);color:var(--primary)}
+.af-pill.is-active{background:var(--primary);border-color:var(--primary);color:#fff}
+.af-pill.is-active svg{color:#fff}
+.af-pill svg{width:14px;height:14px;flex:none;display:block;color:var(--primary)}
+
 @media(max-width:1279px){.af-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.af-grid{grid-template-columns:1fr}}
