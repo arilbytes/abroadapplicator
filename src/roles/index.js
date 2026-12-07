@@ -6,6 +6,8 @@ import exemployee from './exemployee/config'
 import lead from './teamLead/config'
 import employee from './employee/config'
 import student from './student/config'
+import hrms from './hrms/config'
+import Attendance from './admin/Attendance/Attendance'
 import ManagersTeams from './admin/ManagersTeams/ManagersTeams'
 import AdminDashboard from './admin/AdminDashboard'
 import ExEmployeeDashboard from './exemployee/ExEmployeeDashboard'
@@ -14,6 +16,7 @@ import AgentDashboard from './agent/AgentDashboard'
 import TeamLeadDashboard from './teamLead/TeamLeadDashboard'
 import EmployeeDashboard from './employee/EmployeeDashboard'
 import StudentDashboard from './student/StudentDashboard'
+import HRMSDashboard from './hrms/HRMSDashboard'
 
 const ROLES = {
   admin: { ...admin, Dashboard: AdminDashboard, pages: { 'Company': ManagersTeams } },
@@ -21,6 +24,7 @@ const ROLES = {
   agent: { ...agent, Dashboard: AgentDashboard },
   // lead: { ...lead, Dashboard: TeamLeadDashboard },
   employee: { ...employee, Dashboard: EmployeeDashboard },
+  hrms: { ...hrms, Dashboard: HRMSDashboard, pages: { Attendance } },
   // student: { ...student, Dashboard: StudentDashboard },
   exemployee: { ...exemployee, Dashboard: ExEmployeeDashboard },
 }

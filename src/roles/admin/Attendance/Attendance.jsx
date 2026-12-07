@@ -33,8 +33,10 @@ export default function Attendance() {
   const day = staff.map(({ s, i }) => { const st = stat(i, date); return { s, i, st, t: timesFor(st, i) } })
   const n = k => day.filter(r => r.st === k).length
   const working = day.filter(r => r.st !== 'W' && r.st !== 'F').length
-  const dayHead = ['Staff', 'Role', 'Office', 'Check-in', 'Check-out', 'Hours', 'Status']
-  const dayRows = day.map(r => [r.s[0], r.s[1], r.s[2], r.t[0], r.t[1], r.t[2],
+
+  // Office and Hours columns removed from the daily table to free up width.
+  const dayHead = ['Staff', 'Role', 'Check-in', 'Check-out', 'Status']
+  const dayRows = day.map(r => [r.s[0], r.s[1], r.t[0], r.t[1],
     <select className={'st st-' + r.st} value={r.st} aria-label={'Status for ' + r.s[0]}
       onChange={e => setEdits({ ...edits, [date + '|' + r.i]: e.target.value })}>
       {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -51,7 +53,7 @@ export default function Attendance() {
   const officePct = o => { const r = mrows.filter(x => x.s[2] === o); return Math.round(r.reduce((a, x) => a + x.pct, 0) / r.length) }
 
   const exportCsv = () => tab === 'daily'
-    ? csv(`attendance-${date}.csv`, [dayHead.slice(0, 6).concat('Status'), ...day.map(r => [r.s[0], r.s[1], r.s[2], ...r.t, STATUS[r.st]])])
+    ? csv(`attendance-${date}.csv`, [dayHead, ...day.map(r => [r.s[0], r.s[1], r.t[0], r.t[1], STATUS[r.st]])])
     : csv(`attendance-${month}.csv`, [['Staff', 'Office', ...days, 'Attendance %'], ...mrows.map(r => [r.s[0], r.s[2], ...r.cells, r.pct])])
 
   return (

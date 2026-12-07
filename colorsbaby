@@ -17,7 +17,7 @@ Blank filling section
 
 
 Act as a senior software engineer who is experienced in full stack development and understand this entire codebase of this project
-using the attached zip file, your goal is to : 1) Remove unnecessary commented files which are of no use, and due to which
+using the current directory, your goal is to : 1) Remove unnecessary commented files which are of no use, and due to which
 there will be no issue in the frontend as I want this exact ui, Structure the entire frontend folders and files properly with the same architecture and return me a zip file. 
 2) Analyze which things in this project could potentially make it hard for make me to 
 write backend and make it scalable in the future, and ultimately design the master plan to write write backend for this project for
@@ -39,3 +39,5 @@ be there in the UniProg Search Engine sidebar feature while maintaining the curr
 Append the filter div with 4 advanced filter options in separate coloums with apply filter button in each : 1) Program Level, with these checklists below : [UG Diploma/ Certificate/ Associate Degree, UG, PG Diploma/Certificate, PG, UG+PG (Accelerated) Degree, PhD, Short-term/Summer Programs,Pathway Programs (UG), Pathway Programs (PG), Semester Study Abroad, Twinning Programmes (UG), Twinning Programmes (PG), Online Programmes / Distance Learning, Hybrid] 2) Other Areas, with these titles and respective dropdown(if I don't provide any dropdown details, consider filling demo data) below : 1)Country 2) Province | State 3) Field of Study 4) Speacialization 5) Category, with dropdown : 1) Partner 2) Non Partner (Default)  3) Program Details; i) Duration of program ; with dropdown : 1) 0-1 Years 2) 1-2 Years 3) 2-3 Years 4) 3-4 Years 5) 4-5 Years 6) 5-6 Years 7) 6 and above years 4) Requirements with these checklists below : [IELTS, TOEFL, PTE, DET, SAT, GRE, GMAT, DMAT, IMAT]
 
 append the filter div with heading "Quick Filters" with these capsule button contents : [Faster offer TAT, Scholarship Available, High Offer Acceptance Rate, English Proficiency Exam Wavier, Affordable University, Co-op & Built-in Internships, High Job Demand, No Tution Deposit(US), Major City, Low Tution Deposit, No Interview Required, MBA Programs, MOI Acceptable]
+
+In the HRMS's Attendance Table I want to first change the kpi cards sequence to Present, Quarter, Half Day, Late, Absent, On leave, Attendance. After that remove Office and hours columns so that it'll make space for placing the gravience/complaint's table at the right of the attendance table just like it is in every other view, below that place announcement table as well 

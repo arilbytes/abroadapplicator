@@ -50,19 +50,21 @@ export default function UniProgSearch() {
         </div>
       </div>
 
-      <form className="us-search" onSubmit={submit} role="search" aria-label="Search programs">
-        <div className="us-field wide">
-          <Icon name="search" />
-          <input aria-label="Search Programs" placeholder="Search Program / University" value={f.program} onChange={e => set('program', e.target.value)} />
-        </div>
-        <Select icon="intake" label="Intake" value={f.intake} onChange={v => set('intake', v)} options={INTAKES} />
-        <Select icon="year" label="Year" value={f.year} onChange={v => set('year', v)} options={YEARS} />
-        <Select icon="nationality" label="Student's Nationality" value={f.nationality} onChange={v => set('nationality', v)} options={NATIONALITIES} />
-        <Select icon="state" label="Student's State" value={f.state} onChange={v => set('state', v)} options={states} disabled={!states.length} />
-        <button className="btn"><Icon name="search" /> Search</button>
+      <div className="us-card">
+        <form className="us-search" onSubmit={submit} role="search" aria-label="Search programs">
+          <div className="us-field wide">
+            <Icon name="search" />
+            <input aria-label="Search Programs" placeholder="Search Program / University" value={f.program} onChange={e => set('program', e.target.value)} />
+          </div>
+          <Select icon="intake" label="Intake" value={f.intake} onChange={v => set('intake', v)} options={INTAKES} />
+          <Select icon="year" label="Year" value={f.year} onChange={v => set('year', v)} options={YEARS} />
+          <Select icon="nationality" label="Student's Nationality" value={f.nationality} onChange={v => set('nationality', v)} options={NATIONALITIES} />
+          <Select icon="state" label="Student's State" value={f.state} onChange={v => set('state', v)} options={states} disabled={!states.length} />
+          <button className="btn"><Icon name="search" /> Search</button>
+        </form>
 
-      </form>
-      <AdvancedFilters />
+        <AdvancedFilters />
+      </div>
 
       {searched && (
         <Panel title="Search results">

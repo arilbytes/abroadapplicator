@@ -5,7 +5,7 @@ export const STAFF = [
   ['Meera Nair', 'Counsellor', 'Pune'], ['Arjun Sethi', 'Employee', 'Delhi'], ['Pooja Jain', 'Team Lead', 'Delhi'],
   ['Sanjay Gill', 'Employee', 'Mumbai'],
 ]
-export const STATUS = { P: 'Present', L: 'Late', H: 'Half day', A: 'Absent', V: 'On leave', W: 'Weekly off' }
+export const STATUS = { P: 'Present', L: 'Quarter', H: 'Half day', A: 'Absent', V: 'On leave', W: 'Weekly off' }
 export function statusOn(i, date) {
   if (date.getDay() === 0) return 'W'
   const h = (i * 7 + date.getDate() * 13 + date.getMonth() * 5) % 23
@@ -18,3 +18,4 @@ export function timesFor(st, i) {
   if (st === 'H') return [`09:${pad(m)}`, '13:30', (4.5 - m / 60).toFixed(1)]
   return ['—', '—', '—']
 }
+
