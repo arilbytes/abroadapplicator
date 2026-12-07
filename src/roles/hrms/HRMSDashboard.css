@@ -23,3 +23,15 @@
 .badge.progress,.badge.notice{background:#EFE8FB;color:#6B46C1}
 .badge.done{background:#E3F5EC;color:#1E7A4F}
 @media(max-width:900px){.punch-row{grid-template-columns:1fr}}
+
+/* attendance on the left (3/4), grievances and announcements on the right (1/4) */
+.hr-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1fr);gap:20px;align-items:start}
+.hr-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.hr-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.hr-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hr-list li:first-child{padding-top:0}
+.hr-list li:last-child{border:0;padding-bottom:0}
+.hr-list li>div{display:flex;flex-direction:column;min-width:0;line-height:1.4}
+.hr-list b{font-size:13px}
+.hr-list .badge{flex:none}
+@media(max-width:1279px){.hr-split{grid-template-columns:1fr}.hr-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}

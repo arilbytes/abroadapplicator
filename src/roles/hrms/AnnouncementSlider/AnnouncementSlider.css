@@ -1,0 +1,5 @@
+.ann-slider{position:relative;overflow:hidden;border-radius:10px;background:var(--navy);height:clamp(140px,22vw,260px)}
+.ann-track{display:flex;height:100%}
+.ann-slide{flex:0 0 100%;height:100%}
+.ann-slide img{display:block;width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.ann-track{transition:none!important}}
