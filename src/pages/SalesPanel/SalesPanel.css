@@ -1,0 +1,2 @@
+/* five cards in one row on wide screens; otherwise the cards wrap at equal size */
+@media(min-width:1440px){.sales-kpis .kpis.wide{grid-template-columns:repeat(5,minmax(0,1fr))}}

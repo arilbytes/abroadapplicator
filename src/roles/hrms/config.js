@@ -3,5 +3,5 @@ export default {
   label: 'HRMS',
   user: 'HR Manager',
   title: 'HRMS Dashboard',
-  nav: ['Overview', 'Employees', 'Attendance', 'Complaints & Requests', 'Announcements', 'Payroll', 'Reports', 'Settings'],
+  nav: ['Overview', 'Employees', 'My Attendance', 'Complaints & Requests', 'Announcements', 'Payroll', 'Reports', 'Settings'],
 }

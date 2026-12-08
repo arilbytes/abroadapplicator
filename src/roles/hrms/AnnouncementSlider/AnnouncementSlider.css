@@ -1,5 +1,90 @@
-.ann-slider{position:relative;overflow:hidden;border-radius:10px;background:var(--navy);height:clamp(140px,22vw,260px)}
-.ann-track{display:flex;height:100%}
-.ann-slide{flex:0 0 100%;height:100%}
-.ann-slide img{display:block;width:100%;height:100%;object-fit:cover}
-@media(prefers-reduced-motion:reduce){.ann-track{transition:none!important}}
+.ann-slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--navy);
+  height: clamp(140px, 22vw, 260px);
+}
+
+.ann-track {
+  display: flex;
+  height: 100%;
+}
+
+.ann-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.ann-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Right arrow button */
+.ann-arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: background 0.2s ease, transform 0.2s ease;
+  padding: 0;
+}
+
+.ann-arrow:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.ann-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Progress bar */
+.ann-progress-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  z-index: 3;
+  overflow: hidden;
+}
+
+.ann-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent, #f5c518);
+  border-radius: 0 2px 2px 0;
+  animation: ann-progress-grow linear forwards;
+}
+
+@keyframes ann-progress-grow {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ann-track {
+    transition: none !important;
+  }
+  .ann-progress-fill {
+    animation: none;
+    width: 0%;
+  }
+}

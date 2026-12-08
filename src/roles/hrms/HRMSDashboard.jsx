@@ -57,9 +57,9 @@ import { ComplaintsPanel, AnnouncementsPanel, EmployeeStatusTable } from './Hrms
 export default function HRMSDashboard() {
   return (
     <HrmsProvider>
-      <HrmsKpis />
+      {/* <HrmsKpis /> */}
       <AnnouncementSlider />
-      {/* <PunchActions /> */}
+      <PunchActions />
       <section className="hr-section">
         <Attendance compact aside={<><ComplaintsPanel /><AnnouncementsPanel /></>} />
       </section>
