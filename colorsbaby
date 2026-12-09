@@ -48,3 +48,6 @@ For manager, ext manager, employee and ext employee there's a sales side bar, to
 
 
 Inside HRMS's My Attendance Sidebar option, I want to add respective data and kpi cards for HR's attendance and monthly plan and for any query he/she could raise a complaint which would get shown at the founder's view Complaints Table
+
+
+Act as a Senior Software Engineer and understand and analyze this whole project for helping me complete it with backend and deployment i.e production ready, your goal is to understand the hierarchy and the structure for 1) Founder 2) Internal Managers 3) Internal Employees 4) External Agent's Managers 5) External Agent's Employees 6) HRMS. Find every vulnerabilities which significantly makes it harder for the data flow from bottom to top (Founder's view) and for apis creations, I want you to simplify things if some data is repeating or overlapping or not in a structured way right now, point them and plan a structured doc for me for upcoming steps in order to complete this project

@@ -73,9 +73,33 @@
 //   )
 // }
 
+// import { contactsFor } from '../../data/regionalManagers'
+// import TopPerformers from '../admin/TopPerformers/TopPerformers'
+// import { EMPLOYEE_GROUPS } from '../../data/agentPerformance'
+// import { Panel, Chart, Alerts, RecentStudents, ContactGrid } from '../../components'
+// import DashboardTop from '../admin/DashboardTop/DashboardTop'
+// import config from './config'
+
+// export default function ManagerDashboard() {
+//   return (
+//     <>
+//       <DashboardTop role="manager" groups={config.kpiGroups} />
+
+//       <TopPerformers title="Employee Performance" groups={EMPLOYEE_GROUPS} />
+
+//       <div className="grid2">
+//         <Panel title="Applications by month"><Chart /></Panel>
+//         <Panel title="Needs attention" action="View all"><Alerts /></Panel>
+//       </div>
+//       <RecentStudents />
+//       <ContactGrid title="Contact regional manager" people={contactsFor('manager')} />
+//     </>
+//   )
+// }
+
 import { contactsFor } from '../../data/regionalManagers'
 import TopPerformers from '../admin/TopPerformers/TopPerformers'
-import { EMPLOYEE_GROUPS } from '../../data/agentPerformance'
+import { AGENT_GROUPS, EMPLOYEE_GROUPS } from '../../data/agentPerformance'
 import { Panel, Chart, Alerts, RecentStudents, ContactGrid } from '../../components'
 import DashboardTop from '../admin/DashboardTop/DashboardTop'
 import config from './config'
@@ -85,6 +109,7 @@ export default function ManagerDashboard() {
     <>
       <DashboardTop role="manager" groups={config.kpiGroups} />
 
+      <TopPerformers title="Agent performance" groups={AGENT_GROUPS} />
       <TopPerformers title="Employee Performance" groups={EMPLOYEE_GROUPS} />
 
       <div className="grid2">

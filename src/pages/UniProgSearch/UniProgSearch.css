@@ -3,9 +3,9 @@
 .us-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .us-actions-right{display:flex;flex-wrap:wrap;gap:10px}
 
-/* one card holds the search bar and the filters below it */
-.us-card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:16px}
-.us-search{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:center}
+/* the wrapper only spaces the search card and the three filter boxes */
+.us-card{display:flex;flex-direction:column;gap:16px}
+.us-search{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:center}
 .us-field{position:relative}
 .us-field.wide{grid-column:1/-1}
 .us-field .us-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
