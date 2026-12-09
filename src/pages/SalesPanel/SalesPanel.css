@@ -1,2 +1,19 @@
-/* five cards in one row on wide screens; otherwise the cards wrap at equal size */
-@media(min-width:1440px){.sales-kpis .kpis.wide{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* top bar: B2B / B2C tabs on the left, filters and export on the right */
+.sp-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.sp-tabs{display:flex;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:4px}
+.sp-tabs button{border:0;background:none;padding:8px 18px;border-radius:6px;font-weight:600;color:var(--mute)}
+.sp-tabs button.on{background:var(--navy);color:var(--white)}
+.sp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.sp-filters label{min-width:140px}
+
+/* seven cards in one row on wide screens */
+.sales-kpis .kpi.alert{border-top-color:var(--accent)}
+@media(min-width:1280px){.sales-kpis .kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+/* Today / Week / Month buttons above the graph */
+.sp-periods{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sp-periods button{border:1px solid var(--line);background:var(--white);border-radius:16px;padding:4px 14px;font-size:12px;font-weight:500}
+.sp-periods button.on{background:var(--navy);border-color:var(--navy);color:var(--white)}
+.sp-unit{margin-left:auto}
+
+@media(max-width:600px){.sp-tabs{width:100%}.sp-tabs button{flex:1}.sp-filters label,.sp-filters .btn{flex:1 1 140px}}

@@ -14,8 +14,7 @@ export default function LineChart({ data, format = v => v, height = 260, label =
 
   const L = 52, R = 14, T = 14, B = 30
   const max = Math.max(...data.map(d => d[1]))
-  const step = max > 50 ? 10 : 5
-  const top = Math.ceil(max / step) * step
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500].find(s => max / s <= 5) || 1000
   const x = i => L + (i * (w - L - R)) / (data.length - 1)
   const y = v => T + (1 - v / top) * (height - T - B)
   const pts = data.map((d, i) => [x(i), y(d[1])])

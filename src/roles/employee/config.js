@@ -160,6 +160,7 @@ export default {
     'Overview',
     'Students',
     'Agents',
+    'HRMS',
     'Applications',
     'Commercial Overview',
     'Reports',

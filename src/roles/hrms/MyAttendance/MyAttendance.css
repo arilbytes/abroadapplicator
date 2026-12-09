@@ -1,91 +1,3 @@
-/* 
-.my-attendance-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-}
-
-.my-attendance-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.my-attendance-header h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-.my-attendance-header p,
-.my-attendance-section-heading p {
-  margin: 6px 0 0;
-  color: var(--mute);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.my-attendance-kpis {
-  width: 100%;
-  min-width: 0;
-}
-
-.my-attendance-kpis .kpis {
-  margin: 0;
-}
-
-.my-attendance-punch,
-.my-attendance-history {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.my-attendance-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.my-attendance-section-heading h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-  color: var(--navy);
-}
-
-.my-attendance-punch .punch {
-  width: 100%;
-}
-
-.my-attendance-punch .punch-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.my-attendance-history {
-  overflow: hidden;
-}
-
-@media (max-width: 900px) {
-  .my-attendance-punch .punch-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .my-attendance-header h2 {
-    font-size: 19px;
-  }
-
-  .my-attendance-section-heading h3 {
-    font-size: 16px;
-  }
-} */
 
 .my-attendance-page {
   display: flex;
@@ -245,12 +157,6 @@
   font-weight: 650;
 }
 
-/* KPI grid */
-
-.my-attendance-kpis .kpis {
-  margin: 0;
-}
-
 /* Punch buttons */
 
 .my-attendance-punch .punch {
@@ -350,8 +256,93 @@
   color: var(--mute) !important;
 }
 
+/* Salary and requests */
+
+.my-attendance-salary {
+  min-width: 0;
+}
+
+.attendance-salary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.attendance-salary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px 15px;
+  text-align: left;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+  font-family: inherit;
+}
+
+.attendance-salary-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(11, 23, 57, 0.06);
+  transform: translateY(-2px);
+}
+
+.attendance-salary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: var(--bg);
+}
+
+.attendance-salary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.attendance-salary-content strong {
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.attendance-salary-content small {
+  color: var(--mute);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.attendance-salary-arrow {
+  flex-shrink: 0;
+  color: var(--mute);
+  font-size: 19px;
+  transition: transform 0.2s ease;
+}
+
+.attendance-salary-card:hover .attendance-salary-arrow {
+  color: var(--primary);
+  transform: translateX(3px);
+}
+
+/* Responsive */
+
 @media (max-width: 900px) {
   .my-attendance-punch .punch-row {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-salary-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -376,5 +367,9 @@
 
   .my-attendance-history {
     padding: 14px;
+  }
+
+  .attendance-salary-card {
+    padding: 15px;
   }
 }

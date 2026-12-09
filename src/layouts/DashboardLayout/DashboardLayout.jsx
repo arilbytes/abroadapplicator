@@ -3,10 +3,11 @@ import './DashboardLayout.css'
 import { Sidebar, Topbar, QrCard } from '../../components'
 import ListPage from '../../pages/ListPage/ListPage'
 import UniProgSearch from '../../pages/UniProgSearch/UniProgSearch'
+import MyAttendance from '../../roles/hrms/MyAttendance/MyAttendance'
 import SalesPanel from '../../pages/SalesPanel/SalesPanel'
 import ROLES from '../../roles'
 
-const SHARED_PAGES = { 'UniProg Search Engine': UniProgSearch, Sales: SalesPanel } // sidebar pages available to every role
+const SHARED_PAGES = { 'UniProg Search Engine': UniProgSearch, Sales: SalesPanel, HRMS: MyAttendance } // sidebar pages available to every role
 const HIDE_ACTIONS = ['hrms'] // roles with no Export / Flywire / Add buttons in the page header
 
 export default function DashboardLayout({ role, setRole, onLogout }) {

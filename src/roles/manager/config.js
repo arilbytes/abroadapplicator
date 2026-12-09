@@ -14,6 +14,7 @@ export default {
     "Team",
     "Students",
     "Agents",
+    "HRMS",
     "Applications",
     "Commercial Overview",
     "Reports",
