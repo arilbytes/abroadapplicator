@@ -17,3 +17,16 @@
 .sp-unit{margin-left:auto}
 
 @media(max-width:600px){.sp-tabs{width:100%}.sp-tabs button{flex:1}.sp-filters label,.sp-filters .btn{flex:1 1 140px}}
+
+/* Compact KPI cards — reduces card height */
+.sales-kpis .kpi{
+  padding-top:10px;
+  padding-bottom:10px;
+  min-height:0;
+}
+.sales-kpis .kpi .val,
+.sales-kpis .kpi .lbl{
+  line-height:1.15;
+  margin-top:0;
+  margin-bottom:0;
+}
