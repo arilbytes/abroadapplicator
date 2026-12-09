@@ -32,7 +32,7 @@ export default function DashboardLayout({ role, setRole, onLogout }) {
                   {page === 0 && <button className="btn ghost flywire-btn">Pay fees via Flywire</button>}
                   {page === 0 && role === 'agent' && <button className="btn">Request Shortlisting</button>}
                   {page === 0 && <button className="btn">{role === 'student' ? 'Upload document' : 'Add student'}</button>}
-                  {page === 0 && ['admin', 'manager', 'employee', 'exemployee'].includes(role) && <button className="btn">Add agent</button>}
+                  {page === 0 && ['admin', 'manager', 'employee', ].includes(role) && <button className="btn">Add agent</button>}
                 </div>
               )}
             </div>
