@@ -88,3 +88,11 @@ These are the current updated files of the sales panel, your goal is to tell me 
 "Width and content of these columns can be compromised : 1) Action; Escalate to manager button 2) Status; Width and content of these columns which could not be compromised : 1) SR.No. 2) Email 3) Call History. Also font weight of contents below the nav bar of entry table can be thin/slim but keep the nav bar's text bold side like the previous style while preserving the no scroll bar thing"
 <h2>
 <div>
+
+
+
+<div>
+<h3>
+1) Turn the Other areas Table into regular size like The Program Level Table and Requirements Table, and the contents inside the Other areas table should be in a single column which is currently divided into two columns and the sequence should be : Country, Province | State, Field of study, Specialisation, Category, Duration of program. All in one single column one after another. Make sure you just have to change the layout. Not the functionality or any other inputs, keep it as it is. 2) Change the "Other Areas" Table Name to "Destination & Other Areas" 3) Integrate the quick filter buttons feature at the bottom using the provided code in the AdvancedFilters.jsx and css.
+<h3>
+<div>

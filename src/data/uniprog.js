@@ -87,4 +87,4 @@ export const CATEGORIES = ['Partner', 'Non Partner']
 export const DEFAULT_CATEGORY = 'Non Partner'
 export const DURATIONS = ['0-1 Years', '1-2 Years', '2-3 Years', '3-4 Years', '4-5 Years', '5-6 Years', '6 and above years']
 export const LANGUAGE_CERTS = ['MOI', 'EPT', 'German', 'French', 'English']
-export const REQUIREMENTS = ['IELTS', 'TOEFL', 'PTE', 'DET', 'SAT', 'GRE', 'GMAT', 'DMAT', 'IMAT']
+export const REQUIREMENTS = ['IELTS', 'TOEFL', 'PTE', 'DET', 'SAT', 'GRE', 'GMAT', 'IMAT', 'Without English Profiency', 'Without SAT', 'Without GRE', 'Without GMAT', 'Without IMAT']
