@@ -25,8 +25,8 @@
 .sp-entries-section,
 .sp-entries-table {
   /* Header row — navy fill, white bold text */
-  --sp-head-size: 13px;
-  --sp-head-weight: 800;
+  --sp-head-size: 12px;
+  --sp-head-weight: 900;
   --sp-head-bg: var(--navy, #0b2a5b);
   --sp-head-color: var(--white, #fff);
   --sp-head-divider: rgba(255, 255, 255, 0.18);
@@ -34,17 +34,17 @@
 
   /* Body cells — thin, simple, uniform */
   --sp-cell-size: 12px;
-  --sp-cell-weight: 400;
+  --sp-cell-weight: 300;
   --sp-cell-leading: 1.5;
 
   /* Primary name cell — a touch heavier than body, still lighter than header */
   --sp-primary-size: 13px;
-  --sp-primary-weight: 500;
+  --sp-primary-weight: 400;
   --sp-primary-meta-size: 11px;
 
   /* Cell padding */
   --sp-cell-pad-y: 11px;
-  --sp-cell-pad-x: 10px;
+  --sp-cell-pad-x: 7px;
 
   /* Column borders */
   --sp-col-border: color-mix(in srgb, var(--line) 65%, transparent);
@@ -178,11 +178,26 @@
 }
 
 .sp-axis-y {
+  /* No transform: rotating text via transform makes it blurry. */
   writing-mode: vertical-rl;
-  transform: rotate(180deg);
   align-self: center;
+  white-space: nowrap;
   font-size: 11px;
   color: var(--mute);
+}
+
+/* Reads bottom-to-top, as a y-axis label should */
+@supports (writing-mode: sideways-lr) {
+  .sp-axis-y {
+    writing-mode: sideways-lr;
+  }
+}
+
+/* Older browsers: fall back to rotating the vertical text */
+@supports not (writing-mode: sideways-lr) {
+  .sp-axis-y {
+    transform: rotate(180deg);
+  }
 }
 
 .sp-axis-x {
@@ -307,12 +322,12 @@
    7. Entries table
    ------------------------------------------------------------------
    Header row = navy fill, white heavy text
-   Body cells = light + simple, striped rows, forced to normal weight
+   Body cells = thin (300) + simple, striped rows, forced to the cell weight
    ================================================================== */
 
 .sp-entries-table {
   width: 100%;
-  min-width: 1200px;
+  min-width: 0;
   table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
@@ -334,10 +349,10 @@
   font-size: var(--sp-head-size);
   font-weight: var(--sp-head-weight);
   line-height: var(--sp-head-leading);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   text-align: left;
-  white-space: nowrap;
+  white-space: normal;
   padding: 13px var(--sp-cell-pad-x);
   border-bottom: 0;
   border-right: 1px solid var(--sp-head-divider);
@@ -388,7 +403,7 @@
   color: var(--primary);
   text-decoration: none;
   white-space: nowrap;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 .sp-entries-table tbody td a:hover {
@@ -403,8 +418,10 @@
   border-radius: 999px;
   background: var(--white, #fff);
   color: var(--text);
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 200;
   line-height: 1.4;
+  white-space: nowrap;   /* Email is never compressed or wrapped */
 }
 
 .sp-entries-table tbody td a.sp-email-pill:hover {
@@ -418,14 +435,14 @@
 .sp-cell-sr {
   color: var(--mute);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 /* --- Primary column: slightly more emphasis than body,
        but still well below the header ------------------------------ */
 
 .sp-cell-primary {
-  min-width: 145px;
+  min-width: 120px;
 }
 
 .sp-primary-name {
@@ -442,19 +459,42 @@
   margin-top: 4px;
   color: var(--mute);
   font-size: var(--sp-primary-meta-size);
-  font-weight: 400;
+  font-weight: 300;
 }
 
 /* --- History / action cells -------------------------------------- */
 
-.sp-cell-calls,
-.sp-cell-status {
-  vertical-align: middle;
+/* --- Column sizing (no horizontal scrollbar) ---------------------
+   Cannot be compromised : 1 Sr. No. · 5 Email · 9 Call History
+     → nowrap + width: 1% = the column is exactly as wide as its
+       content and never shrinks or wraps.
+   Can be compromised    : 10 Status · 11 Action
+     → free to wrap and stay narrow, so they absorb the squeeze.
+   All other columns wrap normally and share the remaining space.
+   ------------------------------------------------------------------ */
+
+.sp-entries-table th:nth-child(1),
+.sp-entries-table td:nth-child(1),
+.sp-entries-table th:nth-child(5),
+.sp-entries-table td:nth-child(5),
+.sp-entries-table th:nth-child(9),
+.sp-entries-table td:nth-child(9) {
+  width: 1%;
   white-space: nowrap;
 }
 
+.sp-cell-calls {
+  vertical-align: middle;
+}
+
+.sp-cell-status,
 .sp-cell-action {
+  width: 1%;
   white-space: normal;
+}
+
+.sp-cell-status {
+  vertical-align: middle;
 }
 
 /* --- Empty state ------------------------------------------------- */
@@ -463,7 +503,7 @@
   text-align: center;
   padding: 28px;
   color: var(--mute);
-  font-weight: 400;
+  font-weight: 300;
 }
 
 
@@ -478,14 +518,13 @@
 
 .sp-entries-table .sp-status-badge {
   display: inline-block;
-  min-width: 96px;
-  padding: 4px 12px;
-  border-radius: 999px;
+  padding: 3px 9px;
+  border-radius: 12px;
   text-align: center;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1.3;
-  white-space: nowrap;
+  white-space: normal;
   color: #4a5a78;
   background: #e8edf5;
 }
@@ -504,7 +543,7 @@
   background: var(--white);
   color: var(--primary);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
   cursor: pointer;
@@ -528,24 +567,18 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(10, 25, 55, 0.45);
-  overscroll-behavior: contain;
+  background: transparent; /* invisible click-catcher; the popover is placed next to its button */
 }
 
 .sp-modal {
+  position: fixed; /* top / left / width / max-height are set inline from the clicked button */
   display: flex;
   flex-direction: column;
-  width: min(560px, 100%);
-  max-height: min(80vh, 640px);
   background: var(--white, #fff);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: 0 18px 48px rgba(10, 25, 55, 0.28);
+  box-shadow: 0 10px 32px rgba(10, 25, 55, 0.22);
 }
 
 .sp-modal-head {
@@ -591,6 +624,7 @@
 }
 
 .sp-modal-body {
+  min-height: 0;
   padding: 4px 16px 8px;
   overflow-y: auto;
 }
@@ -679,13 +713,13 @@
 
 .sp-escalate-btn {
   min-width: 0;
-  max-width: 126px;
-  padding: 6px 8px;
+  max-width: 92px;       /* compressible: wraps onto 2–3 lines */
+  padding: 5px 6px;
   border: 1px solid var(--primary);
   border-radius: 6px;
   background: var(--white);
   color: var(--primary);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1.25;
   white-space: normal;
@@ -718,7 +752,7 @@
   }
 
   .sp-entries-table {
-    min-width: 1200px;
+    min-width: 1080px;
   }
 }
 

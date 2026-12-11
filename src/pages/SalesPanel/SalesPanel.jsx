@@ -49,7 +49,24 @@ function StatusBadge({ status }) {
 
 const FOCUSABLE = 'button, [href], audio[controls], select, input, textarea, [tabindex]:not([tabindex="-1"])'
 
-function CallHistoryModal({ title, subtitle, calls = [], onClose }) {
+const POPOVER_WIDTH = 380
+const POPOVER_GAP = 8
+const VIEWPORT_MARGIN = 12
+
+// Places the popover next to the clicked button, flipping above when there is more room there.
+const popoverStyle = anchor => {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const width = Math.min(POPOVER_WIDTH, vw - VIEWPORT_MARGIN * 2)
+  const left = Math.max(VIEWPORT_MARGIN, Math.min(anchor.left, vw - width - VIEWPORT_MARGIN))
+  const below = vh - anchor.bottom - POPOVER_GAP - VIEWPORT_MARGIN
+  const above = anchor.top - POPOVER_GAP - VIEWPORT_MARGIN
+  return below >= above
+    ? { width, left, top: anchor.bottom + POPOVER_GAP, maxHeight: below }
+    : { width, left, bottom: vh - anchor.top + POPOVER_GAP, maxHeight: above }
+}
+
+function CallHistoryModal({ title, subtitle, calls = [], anchor, onClose }) {
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
   const titleId = useId()
@@ -80,9 +97,19 @@ function CallHistoryModal({ title, subtitle, calls = [], onClose }) {
       }
     }
 
+    // The popover is anchored to a button, so close it if the page moves underneath it.
+    const onScroll = event => {
+      if (dialogRef.current && dialogRef.current.contains(event.target)) return
+      onClose()
+    }
+
     document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', onClose)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', onClose)
       previouslyFocused?.focus?.()
     }
   }, [onClose])
@@ -100,6 +127,7 @@ function CallHistoryModal({ title, subtitle, calls = [], onClose }) {
         aria-modal="true"
         aria-labelledby={titleId}
         ref={dialogRef}
+        style={popoverStyle(anchor)}
       >
         <div className="sp-modal-head">
           <div className="sp-modal-titles">
@@ -161,8 +189,12 @@ const COLUMN_COUNT = 11
 
 function EntriesTable({ panel, entries, onEscalate, escalatedIds }) {
   const isB2B = panel === 'b2b'
-  const [historyEntry, setHistoryEntry] = useState(null)
-  const closeHistory = useCallback(() => setHistoryEntry(null), [])
+  const [history, setHistory] = useState(null) // { entry, anchor } | null
+  const closeHistory = useCallback(() => setHistory(null), [])
+  const openHistory = (entry, button) => {
+    const { top, bottom, left } = button.getBoundingClientRect()
+    setHistory({ entry, anchor: { top, bottom, left } })
+  }
 
   return (
     <Panel title={`${isB2B ? 'B2B' : 'B2C'} Entries`}>
@@ -219,7 +251,7 @@ function EntriesTable({ panel, entries, onEscalate, escalatedIds }) {
                       disabled={!callCount}
                       aria-haspopup="dialog"
                       aria-label={`View call history for ${entryName}, ${callCount} ${callCount === 1 ? 'call' : 'calls'}`}
-                      onClick={() => setHistoryEntry(entry)}
+                      onClick={event => openHistory(entry, event.currentTarget)}
                     >
                       {callCount ? `${callCount} ${callCount === 1 ? 'call' : 'calls'}` : 'No calls'}
                     </button>
@@ -234,7 +266,7 @@ function EntriesTable({ panel, entries, onEscalate, escalatedIds }) {
                       disabled={escalated}
                       onClick={() => onEscalate(entry)}
                     >
-                      {escalated ? 'Request Sent' : 'Escalate to Manager'}
+                      {escalated ? 'Request Sent' : 'Ask Manager'}
                     </button>
                   </td>
                 </tr>
@@ -250,11 +282,12 @@ function EntriesTable({ panel, entries, onEscalate, escalatedIds }) {
         </table>
       </div>
 
-      {historyEntry && (
+      {history && (
         <CallHistoryModal
           title="Call History"
-          subtitle={`${isB2B ? historyEntry.companyName : historyEntry.studentName} · ${historyEntry.id}`}
-          calls={historyEntry.calls}
+          subtitle={`${isB2B ? history.entry.companyName : history.entry.studentName} · ${history.entry.id}`}
+          calls={history.entry.calls}
+          anchor={history.anchor}
           onClose={closeHistory}
         />
       )}
@@ -363,10 +396,10 @@ export default function SalesPanel() {
           </div>
 
           <div className="sp-chart-wrap">
-            <span className="sp-axis-y">No. of potential client gained</span>
+            {/* <span className="sp-axis-y">No. of potential client gained</span> */}
             <div className="sp-chart-main">
               <LineChart data={clientsData} format={value => String(value)} label={`Potential clients gained, ${period}`} />
-              <span className="sp-axis-x">Working Hours</span>
+              {/* <span className="sp-axis-x">Working Hours</span> */}
             </div>
           </div>
         </Panel>

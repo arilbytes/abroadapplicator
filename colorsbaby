@@ -81,3 +81,10 @@ In the needs attention table : 1) High, Medium and low notation should be at the
 These are the current updated files of the sales panel, your goal is to tell me which files to alter to achieve these changes while preserving the current ui of our project : 1) In the Performance Table, it should be mentioned that it is No. of potential client gained versus Working hours 2) In the Entries Table currently the primary row of Sr. No., Company Name etc. is blue in colour along with the bottom line of the row. I want the whole row filled with blue colour with white text content like blue nav bar with white text inside, and the entries content rows below should be in alternative colors so choose a colour which would look good with the current entry table design with blue nav bar. The current layout of Status/Call History Content like Call 1, Call 2 .. is making a single row's height larger, so what you need to do is to make two separate columns one will be called Comments/Call History in which there will be a button below which will open a small pop-up modal which conatins Call 1, Call's description below and the play/pause button for the call recording, the purpose of adding this pop up modal is that the entry table should look clean and minimal as the current call 1, call 2 design and taking up height for the cell.  , Other Coloumn will be called Status in which contents below will be colourful capsule showcase of the status of the client like onboarding, interested etc. 
 <div>
 <h2>
+
+
+<div>
+<h2>
+"Width and content of these columns can be compromised : 1) Action; Escalate to manager button 2) Status; Width and content of these columns which could not be compromised : 1) SR.No. 2) Email 3) Call History. Also font weight of contents below the nav bar of entry table can be thin/slim but keep the nav bar's text bold side like the previous style while preserving the no scroll bar thing"
+<h2>
+<div>
