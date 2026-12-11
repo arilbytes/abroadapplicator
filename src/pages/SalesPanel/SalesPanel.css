@@ -1,32 +1,539 @@
-/* top bar: B2B / B2C tabs on the left, filters and export on the right */
-.sp-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
-.sp-tabs{display:flex;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:4px}
-.sp-tabs button{border:0;background:none;padding:8px 18px;border-radius:6px;font-weight:600;color:var(--mute)}
-.sp-tabs button.on{background:var(--navy);color:var(--white)}
-.sp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-.sp-filters label{min-width:140px}
+/* ==================================================================
+   SalesPanel.css
+   ------------------------------------------------------------------
+   Structure
+     1.  Design tokens (table typography lives here)
+     2.  Top bar — tabs, filters, export
+     3.  KPI cards
+     4.  Performance card — period pills
+     5.  Needs attention list + priority capsules
+     6.  Entries section wrapper
+     7.  Entries table — header (heavy, blue text) vs. body (light)
+     8.  Call history cards
+     9.  Escalate button
+    10.  Responsive tweaks
+   ================================================================== */
 
-/* seven cards in one row on wide screens */
-.sales-kpis .kpi.alert{border-top-color:var(--accent)}
-@media(min-width:1280px){.sales-kpis .kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
 
-/* Today / Week / Month buttons above the graph */
-.sp-periods{display:flex;align-items:center;gap:6px;margin-bottom:10px}
-.sp-periods button{border:1px solid var(--line);background:var(--white);border-radius:16px;padding:4px 14px;font-size:12px;font-weight:500}
-.sp-periods button.on{background:var(--navy);border-color:var(--navy);color:var(--white)}
-.sp-unit{margin-left:auto}
+/* ==================================================================
+   1. Design tokens
+   ------------------------------------------------------------------
+   Header row  → thick weight, blue text (no tint, normal border)
+   Body cells  → thin & quiet (everything below the header)
+   ================================================================== */
 
-@media(max-width:600px){.sp-tabs{width:100%}.sp-tabs button{flex:1}.sp-filters label,.sp-filters .btn{flex:1 1 140px}}
+.sp-entries-section,
+.sp-entries-table {
+  /* Header row — bold, blue text only */
+  --sp-head-size: 13px;
+  --sp-head-weight: 800;
+  --sp-head-color: var(--primary, #1746b8);        /* blue text */
+  --sp-head-leading: 1.2;
 
-/* Compact KPI cards — reduces card height */
-.sales-kpis .kpi{
-  padding-top:10px;
-  padding-bottom:10px;
-  min-height:0;
+  /* Body cells — thin, simple, uniform */
+  --sp-cell-size: 12px;
+  --sp-cell-weight: 400;
+  --sp-cell-leading: 1.5;
+
+  /* Primary name cell — a touch heavier than body, still lighter than header */
+  --sp-primary-size: 13px;
+  --sp-primary-weight: 500;
+  --sp-primary-meta-size: 11px;
+
+  /* Cell padding */
+  --sp-cell-pad-y: 11px;
+  --sp-cell-pad-x: 10px;
+
+  /* Column borders */
+  --sp-col-border: color-mix(in srgb, var(--line) 65%, transparent);
 }
+
+
+/* ==================================================================
+   2. Top bar — tabs, filters, export
+   ================================================================== */
+
+.sp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.sp-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.sp-tabs button {
+  border: 0;
+  background: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.sp-tabs button.on {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.sp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.sp-filters label {
+  min-width: 140px;
+}
+
+
+/* ==================================================================
+   3. KPI cards
+   ================================================================== */
+
+.sales-kpis .kpi {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  min-height: 0;
+}
+
 .sales-kpis .kpi .val,
-.sales-kpis .kpi .lbl{
-  line-height:1.15;
-  margin-top:0;
-  margin-bottom:0;
+.sales-kpis .kpi .lbl {
+  line-height: 1.15;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.sales-kpis .kpi.alert {
+  border-top-color: var(--accent);
+}
+
+/* Seven KPI cards in one row on wide screens */
+@media (min-width: 1280px) {
+  .sales-kpis .kpis {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+
+/* ==================================================================
+   4. Performance card — period pills
+   ================================================================== */
+
+.sp-periods {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sp-periods button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sp-periods button.on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--white);
+}
+
+.sp-unit {
+  margin-left: auto;
+}
+
+
+/* ==================================================================
+   5. Needs attention list + priority capsules
+   ================================================================== */
+
+.sp-attention-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sp-attention-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sp-attention-item:first-child {
+  padding-top: 2px;
+}
+
+.sp-attention-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.sp-attention-copy {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.sp-attention-copy p {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.sp-attention-copy small {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 11px;
+  text-align: left;
+}
+
+.sp-priority {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 4px 12px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.sp-priority.is-high {
+  color: #1746b8;
+  background: #e1edff;
+}
+
+.sp-priority.is-medium {
+  color: #946200;
+  background: #fff1cc;
+}
+
+.sp-priority.is-low {
+  color: #16834a;
+  background: #e1f4e8;
+}
+
+
+/* ==================================================================
+   6. Entries section wrapper
+   ================================================================== */
+
+.sp-entries-section {
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.sp-table-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.sp-muted {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.sp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+
+/* ==================================================================
+   7. Entries table
+   ------------------------------------------------------------------
+   Header row = heavy weight, blue text (default bg + default border)
+   Body cells = light + simple, forced to normal weight
+   ================================================================== */
+
+.sp-entries-table {
+  width: 100%;
+  min-width: 1200px;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--white);
+  color: var(--text);
+  font-size: var(--sp-cell-size);
+  font-weight: var(--sp-cell-weight);
+  line-height: var(--sp-cell-leading);
+}
+
+/* --- Header row: bold, blue text, standard border ---------------- */
+
+.sp-entries-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface, var(--white));
+  color: var(--sp-head-color);
+  font-size: var(--sp-head-size);
+  font-weight: var(--sp-head-weight);
+  line-height: var(--sp-head-leading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  padding: 13px var(--sp-cell-pad-x);
+  border-bottom: 2px solid var(--line);
+  border-right: 1px solid var(--sp-col-border);
+}
+
+.sp-entries-table th:last-child {
+  border-right: 0;
+}
+
+/* --- Body cells: thin, uniform, no inherited bold ---------------- */
+
+.sp-entries-table tbody td,
+.sp-entries-table tbody td * {
+  /* Kill any UA / global boldness from `strong`, `b`, etc. */
+  font-weight: var(--sp-cell-weight);
+}
+
+.sp-entries-table tbody td {
+  vertical-align: top;
+  text-align: left;
+  padding: var(--sp-cell-pad-y) var(--sp-cell-pad-x);
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--sp-col-border);
+  color: var(--text);
+  font-size: var(--sp-cell-size);
+  line-height: var(--sp-cell-leading);
+}
+
+.sp-entries-table tbody td:last-child {
+  border-right: 0;
+}
+
+.sp-entries-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sp-entries-table tbody tr:hover {
+  background: var(--surface, var(--white));
+}
+
+/* Links stay quiet inside the light body */
+.sp-entries-table tbody td a {
+  color: var(--primary);
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.sp-entries-table tbody td a:hover {
+  text-decoration: underline;
+}
+
+/* --- Sr. No. — muted, thin --------------------------------------- */
+
+.sp-cell-sr {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* --- Primary column: slightly more emphasis than body,
+       but still well below the header ------------------------------ */
+
+.sp-cell-primary {
+  min-width: 145px;
+}
+
+.sp-primary-name {
+  display: block;
+  font-size: var(--sp-primary-size);
+  font-weight: var(--sp-primary-weight);
+  line-height: 1.3;
+  color: var(--text);
+  letter-spacing: 0.005em;
+}
+
+.sp-primary-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: var(--sp-primary-meta-size);
+  font-weight: 400;
+}
+
+/* --- History / action cells -------------------------------------- */
+
+.sp-cell-history {
+  min-width: 230px;
+  max-width: 300px;
+}
+
+.sp-cell-action {
+  white-space: normal;
+}
+
+/* --- Empty state ------------------------------------------------- */
+
+.sp-cell-empty {
+  text-align: center;
+  padding: 28px;
+  color: var(--mute);
+  font-weight: 400;
+}
+
+
+/* ==================================================================
+   8. Call history cards — everything inside stays light
+   ================================================================== */
+
+.sp-call-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 210px;
+}
+
+.sp-call-item {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface, var(--white));
+}
+
+.sp-call-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.sp-call-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sp-call-status.is-complete {
+  color: var(--success, #16834a);
+}
+
+.sp-call-status.is-pending {
+  color: var(--accent);
+}
+
+.sp-call-date,
+.sp-recording-empty {
+  font-size: 10px;
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.sp-call-comment {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sp-audio {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: 32px;
+}
+
+.sp-recording-empty {
+  display: inline-block;
+}
+
+
+/* ==================================================================
+   9. Escalate button
+   ================================================================== */
+
+.sp-escalate-btn {
+  min-width: 0;
+  max-width: 126px;
+  padding: 6px 8px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.sp-escalate-btn:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.sp-escalate-btn.is-escalated,
+.sp-escalate-btn:disabled {
+  border-color: var(--line);
+  background: var(--surface, var(--white));
+  color: var(--mute);
+  cursor: default;
+}
+
+
+/* ==================================================================
+   10. Responsive tweaks
+   ================================================================== */
+
+@media (max-width: 700px) {
+  .sp-table-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sp-entries-table {
+    min-width: 1200px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sp-tabs {
+    width: 100%;
+  }
+
+  .sp-tabs button {
+    flex: 1;
+  }
+
+  .sp-filters label,
+  .sp-filters .btn {
+    flex: 1 1 140px;
+  }
 }

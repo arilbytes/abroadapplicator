@@ -53,3 +53,31 @@ Inside HRMS's My Attendance Sidebar option, I want to add respective data and kp
 Act as a Senior Software Engineer and understand and analyze this whole project for helping me complete it with backend and deployment i.e production ready, your goal is to understand the hierarchy and the structure for 1) Founder 2) Internal Managers 3) Internal Employees 4) External Agent's Managers 5) External Agent's Employees 6) HRMS. Find every vulnerabilities which significantly makes it harder for the data flow from bottom to top (Founder's view) and for apis creations, I want you to simplify things if some data is repeating or overlapping or not in a structured way right now, point them and plan a structured doc for me for upcoming steps in order to complete this project
 
 This is the current ui for sales panel, there's whole lot to do in this so stay with me with while maintaining the current ui for the website, 1) Buttons at the top to switch from "B2B Sales Panel" to "B2C Sales Panel" just like we did in Company and Attendance in company's sidebar from founder's view after that parallelly at the right I want these drop downs filters options : i) Country ii) State, Area iii) Date & Year and then export button for today's work and performance below that I want kpi cards of : 1) Call Made Today 2) Follow Up Today 3) Pending Calls 4) Potential Agents 5) Interested Agents 6) Not Interested Agents 7) Data Shared
+
+
+Changes/Fix : Fix the performance graph as it ain't showing any data in the graph to visualize, Add : Entries Table below for B2B Sales Panel these are the columns : i) Sr. No., Company Name, Concern Person, Mobile, Email, Address, State, Address, State, Country, Status (it consist of Call 1, Call 2 (with comments of every call) and a play/pause button of recorded mp3 file of the call). "Escalate to Manager" button in front of the each entry row. For the B2C Sales Panel Just Change Student Name instead of Company Name and Inquiry instead of Concern Person and keep everything else same for the entry table. Make sure to write the code in such a manner that it'll be easy for me to integrate the backend later while maintaining the current UI. 
+
+
+In the needs attention table : 1) High, Medium and low notation should be at the right side after the texts and the texts should be left alligned in the table. 2) For the performance table increase the range for today's hours to 10 to 7 and add one for button for year just like month
+
+
+In the needs attention table : 1) High, Medium and low notation should be at the right side after the texts and the texts should be left alligned in the table. 2) For the performance table increase the range for today's hours to 10 to 7 and add one for button for year just like month 3) The columns of the entry table should be separated with a minimalistic line, also the escalated to manager button should be a little smaller, work on the overall width size of the entry table. Tell me which files to alter, provide complete files to copy paste
+
+<div>
+<h1>More context to add changes in the curent sales panel,For the employee's view : they could primarily add the initial comment after the call, recorded audio will be there as it is, and the button will say "Escalate to Manager" and after escalation for the manager's view he'll see the same primary entries but the escalated entries will be at the top of the table, also they could add more comments after the call recording, and the button for manager's view will say "Escalate to founder" For the founder's view : he could see the primary entries but the entries escallated by the manager will be there at the top of the table and he could also add comment over it and revoke or drop the case from the database.<h1>
+<div>
+
+
+
+
+<div>
+<h2> These are the current updated files of the sales panel, your goal is to tell me which files to alter to achieve these changes in our project, provide entire files for me to copy paste <h2>
+<div>
+
+<div>
+<h2>
+<div>
+
+These are the current updated files of the sales panel, your goal is to tell me which files to alter to achieve these changes while preserving the current ui of our project : 1) In the Performance Table, it should be mentioned that it is No. of potential client gained versus Working hours 2) In the Entries Table currently the primary row of Sr. No., Company Name etc. is blue in colour along with the bottom line of the row. I want the whole row filled with blue colour with white text content like blue nav bar with white text inside
+<div>
+<h2>
