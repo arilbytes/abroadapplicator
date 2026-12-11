@@ -29,12 +29,36 @@ export const AREAS_BY_COUNTRY = {
   Bangladesh: ['Dhaka', 'Chittagong'],
 }
 
+// Overall client / lead status (NOT the same as a call's Completed / Pending status).
+// Stored on each entry as `status`. Must match the values your backend enum will use.
+export const LEAD_STATUSES = ['Onboarding', 'Interested', 'Follow-up', 'Pending', 'Not Interested', 'Converted']
+
+// Performance: potential clients gained vs working hours.
+// Row format: [shortLabel, potentialClientsGained, workingHours, longLabel]
+// workingHours = total logged working hours of the sales team in that slot.
+// PLACEHOLDER SAMPLE VALUES ONLY. Replace with real API data (clients from the CRM, hours from attendance / time logs).
+export const CLIENT_PERFORMANCE = {
+  b2b: {
+    today: [['10', 2, 4, '10 AM'], ['11', 3, 4, '11 AM'], ['12', 2, 4, '12 PM'], ['1', 1, 2, '1 PM'], ['2', 3, 4, '2 PM'], ['3', 4, 4, '3 PM'], ['4', 3, 4, '4 PM'], ['5', 2, 4, '5 PM'], ['6', 1, 3, '6 PM'], ['7', 1, 2, '7 PM']],
+    week: [['Mon', 14, 32, 'Monday'], ['Tue', 17, 34, 'Tuesday'], ['Wed', 15, 33, 'Wednesday'], ['Thu', 19, 36, 'Thursday'], ['Fri', 18, 35, 'Friday'], ['Sat', 9, 20, 'Saturday']],
+    month: [['W1', 78, 168, 'Week 1'], ['W2', 84, 176, 'Week 2'], ['W3', 72, 160, 'Week 3'], ['W4', 91, 184, 'Week 4']],
+    year: [['Jan', 310, 690, 'January'], ['Feb', 285, 640, 'February'], ['Mar', 330, 720, 'March'], ['Apr', 355, 745, 'April'], ['May', 372, 770, 'May'], ['Jun', 348, 735, 'June'], ['Jul', 398, 790, 'July'], ['Aug', 420, 810, 'August'], ['Sep', 388, 760, 'September'], ['Oct', 445, 830, 'October'], ['Nov', 421, 800, 'November'], ['Dec', 468, 860, 'December']],
+  },
+  b2c: {
+    today: [['10', 3, 5, '10 AM'], ['11', 4, 5, '11 AM'], ['12', 3, 5, '12 PM'], ['1', 1, 3, '1 PM'], ['2', 4, 5, '2 PM'], ['3', 5, 5, '3 PM'], ['4', 4, 5, '4 PM'], ['5', 3, 4, '5 PM'], ['6', 2, 3, '6 PM'], ['7', 1, 2, '7 PM']],
+    week: [['Mon', 21, 40, 'Monday'], ['Tue', 24, 42, 'Tuesday'], ['Wed', 22, 41, 'Wednesday'], ['Thu', 27, 44, 'Thursday'], ['Fri', 25, 43, 'Friday'], ['Sat', 13, 24, 'Saturday']],
+    month: [['W1', 118, 210, 'Week 1'], ['W2', 126, 220, 'Week 2'], ['W3', 109, 200, 'Week 3'], ['W4', 137, 228, 'Week 4']],
+    year: [['Jan', 420, 860, 'January'], ['Feb', 396, 820, 'February'], ['Mar', 438, 890, 'March'], ['Apr', 470, 925, 'April'], ['May', 488, 950, 'May'], ['Jun', 462, 910, 'June'], ['Jul', 515, 980, 'July'], ['Aug', 534, 1010, 'August'], ['Sep', 501, 960, 'September'], ['Oct', 566, 1040, 'October'], ['Nov', 548, 1010, 'November'], ['Dec', 598, 1075, 'December']],
+  },
+}
+
 // Call history is an array so additional calls can be added without changing the table schema.
 // recordingUrl should become a private, permission-checked storage URL from your backend.
 export const SALES_ENTRIES = {
   b2b: [
     {
       id: 'B2B-001',
+      status: 'Interested',
       companyName: 'Global Path Education',
       concernPerson: 'Rahul Sharma',
       mobile: '+91 9876543210',
@@ -51,6 +75,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2B-002',
+      status: 'Onboarding',
       companyName: 'Himal Study Abroad',
       concernPerson: 'Priya Mehta',
       mobile: '+91 9812345670',
@@ -66,6 +91,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2B-003',
+      status: 'Follow-up',
       companyName: 'Al Noor Consultants',
       concernPerson: 'Ahmed Khan',
       mobile: '+971 501234567',
@@ -84,6 +110,7 @@ export const SALES_ENTRIES = {
   b2c: [
     {
       id: 'B2C-001',
+      status: 'Follow-up',
       studentName: 'Riya Sharma',
       inquiry: 'MBBS in Italy',
       mobile: '+91 9876501234',
@@ -100,6 +127,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2C-002',
+      status: 'Pending',
       studentName: 'Arjun Verma',
       inquiry: 'Study abroad consultation',
       mobile: '+91 9898765432',
@@ -115,6 +143,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2C-003',
+      status: 'Interested',
       studentName: 'Sana Khan',
       inquiry: 'MBBS admission in Georgia',
       mobile: '+971 551234567',

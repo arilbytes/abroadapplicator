@@ -8,8 +8,8 @@
      4.  Performance card — period pills
      5.  Needs attention list + priority capsules
      6.  Entries section wrapper
-     7.  Entries table — header (heavy, blue text) vs. body (light)
-     8.  Call history cards
+     7.  Entries table — blue header, striped light body, status badges
+     8.  Status badges, call-history button + modal
      9.  Escalate button
     10.  Responsive tweaks
    ================================================================== */
@@ -18,16 +18,18 @@
 /* ==================================================================
    1. Design tokens
    ------------------------------------------------------------------
-   Header row  → thick weight, blue text (no tint, normal border)
-   Body cells  → thin & quiet (everything below the header)
+   Header row  → navy fill, white text, heavy weight
+   Body cells  → thin & quiet, alternating white / light blue tint
    ================================================================== */
 
 .sp-entries-section,
 .sp-entries-table {
-  /* Header row — bold, blue text only */
+  /* Header row — navy fill, white bold text */
   --sp-head-size: 13px;
   --sp-head-weight: 800;
-  --sp-head-color: var(--primary, #1746b8);        /* blue text */
+  --sp-head-bg: var(--navy, #0b2a5b);
+  --sp-head-color: var(--white, #fff);
+  --sp-head-divider: rgba(255, 255, 255, 0.18);
   --sp-head-leading: 1.2;
 
   /* Body cells — thin, simple, uniform */
@@ -46,6 +48,11 @@
 
   /* Column borders */
   --sp-col-border: color-mix(in srgb, var(--line) 65%, transparent);
+
+  /* Row stripes — white and a very light blue tint */
+  --sp-row-odd: var(--white, #fff);
+  --sp-row-even: color-mix(in srgb, var(--primary, #1746b8) 5%, var(--white, #fff));
+  --sp-row-hover: color-mix(in srgb, var(--primary, #1746b8) 10%, var(--white, #fff));
 }
 
 
@@ -155,6 +162,34 @@
 
 .sp-unit {
   margin-left: auto;
+}
+
+.sp-chart-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.sp-chart-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-axis-y {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.sp-axis-x {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--mute);
 }
 
 
@@ -271,8 +306,8 @@
 /* ==================================================================
    7. Entries table
    ------------------------------------------------------------------
-   Header row = heavy weight, blue text (default bg + default border)
-   Body cells = light + simple, forced to normal weight
+   Header row = navy fill, white heavy text
+   Body cells = light + simple, striped rows, forced to normal weight
    ================================================================== */
 
 .sp-entries-table {
@@ -288,13 +323,13 @@
   line-height: var(--sp-cell-leading);
 }
 
-/* --- Header row: bold, blue text, standard border ---------------- */
+/* --- Header row: navy fill, white text --------------------------- */
 
 .sp-entries-table th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface, var(--white));
+  background: var(--sp-head-bg);
   color: var(--sp-head-color);
   font-size: var(--sp-head-size);
   font-weight: var(--sp-head-weight);
@@ -304,8 +339,8 @@
   text-align: left;
   white-space: nowrap;
   padding: 13px var(--sp-cell-pad-x);
-  border-bottom: 2px solid var(--line);
-  border-right: 1px solid var(--sp-col-border);
+  border-bottom: 0;
+  border-right: 1px solid var(--sp-head-divider);
 }
 
 .sp-entries-table th:last-child {
@@ -329,6 +364,11 @@
   color: var(--text);
   font-size: var(--sp-cell-size);
   line-height: var(--sp-cell-leading);
+  background: var(--sp-row-odd);
+}
+
+.sp-entries-table tbody tr:nth-child(even) td {
+  background: var(--sp-row-even);
 }
 
 .sp-entries-table tbody td:last-child {
@@ -339,8 +379,8 @@
   border-bottom: 0;
 }
 
-.sp-entries-table tbody tr:hover {
-  background: var(--surface, var(--white));
+.sp-entries-table tbody tr:hover td {
+  background: var(--sp-row-hover);
 }
 
 /* Links stay quiet inside the light body */
@@ -353,6 +393,24 @@
 
 .sp-entries-table tbody td a:hover {
   text-decoration: underline;
+}
+
+/* Email capsule */
+.sp-entries-table tbody td a.sp-email-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white, #fff);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.sp-entries-table tbody td a.sp-email-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  text-decoration: none;
 }
 
 /* --- Sr. No. — muted, thin --------------------------------------- */
@@ -389,9 +447,10 @@
 
 /* --- History / action cells -------------------------------------- */
 
-.sp-cell-history {
-  min-width: 230px;
-  max-width: 300px;
+.sp-cell-calls,
+.sp-cell-status {
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .sp-cell-action {
@@ -409,21 +468,140 @@
 
 
 /* ==================================================================
-   8. Call history cards — everything inside stays light
+   8. Status badges, call-history button + modal
+   ------------------------------------------------------------------
+   Badge / button selectors are prefixed with .sp-entries-table so they
+   beat the "tbody td *" weight reset in section 7.
+   The modal renders in a portal (outside .sp-entries-section), so it
+   does not use the --sp-* tokens.
    ================================================================== */
 
-.sp-call-list {
+.sp-entries-table .sp-status-badge {
+  display: inline-block;
+  min-width: 96px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #4a5a78;
+  background: #e8edf5;
+}
+
+.sp-entries-table .sp-status-badge.is-onboarding     { color: #5b3fb3; background: #ece6fb; }
+.sp-entries-table .sp-status-badge.is-interested     { color: #16834a; background: #e1f4e8; }
+.sp-entries-table .sp-status-badge.is-follow-up      { color: #946200; background: #fff1cc; }
+.sp-entries-table .sp-status-badge.is-pending        { color: #4a5a78; background: #e8edf5; }
+.sp-entries-table .sp-status-badge.is-not-interested { color: #b3261e; background: #fde7e5; }
+.sp-entries-table .sp-status-badge.is-converted      { color: #0b6b73; background: #d9f1f3; }
+
+.sp-entries-table .sp-history-btn {
+  padding: 5px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sp-entries-table .sp-history-btn:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.sp-entries-table .sp-history-btn:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--mute);
+  cursor: default;
+}
+
+/* --- Modal -------------------------------------------------------- */
+
+.sp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 25, 55, 0.45);
+  overscroll-behavior: contain;
+}
+
+.sp-modal {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 210px;
+  width: min(560px, 100%);
+  max-height: min(80vh, 640px);
+  background: var(--white, #fff);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(10, 25, 55, 0.28);
+}
+
+.sp-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sp-modal-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sp-modal-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.sp-modal-close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white, #fff);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sp-modal-close:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white, #fff);
+}
+
+.sp-modal-body {
+  padding: 4px 16px 8px;
+  overflow-y: auto;
 }
 
 .sp-call-item {
-  padding: 9px 10px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface, var(--white));
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sp-call-item:last-child {
+  border-bottom: 0;
 }
 
 .sp-call-heading {
@@ -431,12 +609,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+.sp-call-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .sp-call-status {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .sp-call-status.is-complete {
@@ -447,30 +631,45 @@
   color: var(--accent);
 }
 
-.sp-call-date,
-.sp-recording-empty {
-  font-size: 10px;
-  color: var(--mute);
-  font-weight: 400;
+.sp-call-fields {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
-.sp-call-comment {
-  margin: 0 0 7px;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.45;
+.sp-call-fields dt {
+  color: var(--mute);
+}
+
+.sp-call-fields dd {
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
 .sp-audio {
   display: block;
-  width: 220px;
-  max-width: 100%;
+  width: 100%;
+  max-width: 320px;
   height: 32px;
 }
 
 .sp-recording-empty {
-  display: inline-block;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+@media (max-width: 480px) {
+  .sp-call-fields {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .sp-call-fields dd {
+    margin-bottom: 6px;
+  }
 }
 
 
