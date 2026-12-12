@@ -89,9 +89,6 @@ const ICON_PATHS = {
       <path d="m16 16 5 5" />
     </>
   ),
-  filter: (
-    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5z" />
-  ),
   list: (
     <>
       <path d="M9 6h11M9 12h11M9 18h11" />
@@ -270,6 +267,18 @@ function KpiCard({ item }) {
   )
 }
 
+function FilterSelect({ label, allLabel, value, options, onChange }) {
+  return (
+    <label className="hrms-employee-select-wrap">
+      <span className="hrms-employee-sr-only">{label}</span>
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        <option>{allLabel}</option>
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function EmployeeDetails({ employee, onClose }) {
   if (!employee) return null
 
@@ -341,7 +350,6 @@ export default function Employees({
   onAddEmployee,
   onEditEmployee,
 }) {
-  const [search, setSearch] = useState('')
   const [filters, setFilters] = useState({
     department: 'All Departments',
     office: 'All Offices',
@@ -464,22 +472,7 @@ export default function Employees({
   )
 
   const filteredEmployees = useMemo(() => {
-    const query = cleanLabel(search)
     return employees.filter(employee => {
-      const matchesSearch =
-        !query ||
-        [
-          employee.name,
-          employee.id,
-          employee.role,
-          employee.department,
-          employee.office,
-          employee.reportingTo,
-          employee.email,
-          employee.phone,
-          employee.status,
-        ].some(value => cleanLabel(value).includes(query))
-
       const matchesDepartment =
         filters.department === 'All Departments' ||
         employee.department === filters.department
@@ -492,14 +485,13 @@ export default function Employees({
         filters.status === 'All Status' || employee.status === filters.status
 
       return (
-        matchesSearch &&
         matchesDepartment &&
         matchesOffice &&
         matchesRole &&
         matchesStatus
       )
     })
-  }, [employees, search, filters])
+  }, [employees, filters])
 
   const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
@@ -513,11 +505,6 @@ export default function Employees({
 
   function updateFilter(key, value) {
     setFilters(previous => ({ ...previous, [key]: value }))
-    setCurrentPage(1)
-  }
-
-  function updateSearch(value) {
-    setSearch(value)
     setCurrentPage(1)
   }
 
@@ -603,60 +590,37 @@ export default function Employees({
         </div>
       </section>
 
-      <section className="hrms-employee-toolbar" aria-label="Employee filters">
+      {/* <section className="hrms-employee-toolbar" aria-label="Employee filters">
         <div className="hrms-employee-select-filters">
-          <label className="hrms-employee-select-wrap">
-            <span className="hrms-employee-sr-only">Filter by department</span>
-            <select
-              value={filters.department}
-              onChange={event => updateFilter('department', event.target.value)}
-            >
-              <option>All Departments</option>
-              {departments.map(value => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-          <label className="hrms-employee-select-wrap">
-            <span className="hrms-employee-sr-only">Filter by office</span>
-            <select
-              value={filters.office}
-              onChange={event => updateFilter('office', event.target.value)}
-            >
-              <option>All Offices</option>
-              {offices.map(value => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-          <label className="hrms-employee-select-wrap">
-            <span className="hrms-employee-sr-only">Filter by role</span>
-            <select
-              value={filters.role}
-              onChange={event => updateFilter('role', event.target.value)}
-            >
-              <option>All Roles</option>
-              {roles.map(value => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-          <label className="hrms-employee-select-wrap">
-            <span className="hrms-employee-sr-only">Filter by status</span>
-            <select
-              value={filters.status}
-              onChange={event => updateFilter('status', event.target.value)}
-            >
-              <option>All Status</option>
-              {statuses.map(value => <option key={value}>{value}</option>)}
-            </select>
-          </label>
-        </div>
-
-        <label className="hrms-employee-search">
-          <Icon name="filter" size={19} />
-          <span className="hrms-employee-sr-only">Search employees</span>
-          <input
-            type="search"
-            value={search}
-            onChange={event => updateSearch(event.target.value)}
-            placeholder="Filter employees..."
+          <FilterSelect
+            label="Filter by department"
+            allLabel="All Departments"
+            value={filters.department}
+            options={departments}
+            onChange={value => updateFilter('department', value)}
           />
-        </label>
+          <FilterSelect
+            label="Filter by office"
+            allLabel="All Offices"
+            value={filters.office}
+            options={offices}
+            onChange={value => updateFilter('office', value)}
+          />
+          <FilterSelect
+            label="Filter by role"
+            allLabel="All Roles"
+            value={filters.role}
+            options={roles}
+            onChange={value => updateFilter('role', value)}
+          />
+          <FilterSelect
+            label="Filter by status"
+            allLabel="All Status"
+            value={filters.status}
+            options={statuses}
+            onChange={value => updateFilter('status', value)}
+          />
+        </div>
 
         <div className="hrms-employee-view-toggle" role="group" aria-label="Choose employee view">
           <button
@@ -795,7 +759,7 @@ export default function Employees({
                 {pageEmployees.length === 0 && (
                   <tr>
                     <td colSpan="10" className="hrms-employee-empty">
-                      No employees match your search or filters.
+                      No employees match the selected filters.
                     </td>
                   </tr>
                 )}
@@ -832,7 +796,7 @@ export default function Employees({
           ))}
           {pageEmployees.length === 0 && (
             <div className="hrms-employee-empty-card">
-              No employees match your search or filters.
+              No employees match the selected filters.
             </div>
           )}
         </section>
@@ -890,7 +854,7 @@ export default function Employees({
         </label>
       </footer>
 
-      <EmployeeDetails employee={activeEmployee} onClose={() => setActiveEmployee(null)} />
+      <EmployeeDetails employee={activeEmployee} onClose={() => setActiveEmployee(null)} /> */}
     </main>
   )
 }
