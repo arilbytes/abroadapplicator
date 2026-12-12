@@ -1,0 +1,896 @@
+import { useMemo, useState } from 'react'
+import './Employees.css'
+import {
+  EMPLOYEE_STATUS as DEFAULT_EMPLOYEES,
+  EMPLOYEE_STATUSES,
+} from '../../../data/hrms'
+
+const PAGE_SIZE = 7
+const DASH = '—'
+
+const ICON_PATHS = {
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 2.5 2.5L16 9" />
+    </>
+  ),
+  leave: (
+    <>
+      <path d="M12 21v-8" />
+      <path d="M12 14c-1-5-5-7-9-7 1 5 4 8 9 8" />
+      <path d="M12 11c1-5 5-7 9-7-1 5-4 8-9 8" />
+      <path d="M8 21h8" />
+    </>
+  ),
+  inactive: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M7 12h10" />
+    </>
+  ),
+  pip: (
+    <>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6M8 13h8M8 17h5" />
+    </>
+  ),
+  suspension: (
+    <>
+      <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+      <path d="M12 8v5M12 17h.01" />
+    </>
+  ),
+  calendarClock: (
+    <>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+      <path d="M12 14v3l2 1" />
+    </>
+  ),
+  warning: (
+    <>
+      <path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </>
+  ),
+  userX: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="m17 8 5 5m0-5-5 5" />
+    </>
+  ),
+  idCard: (
+    <>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <circle cx="8" cy="11" r="2" />
+      <path d="M5 16c.8-1.5 1.8-2 3-2s2.2.5 3 2M14 10h5M14 14h5" />
+    </>
+  ),
+  fileSearch: (
+    <>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7" />
+      <path d="M14 2v6h6M8 13h5" />
+      <circle cx="17" cy="17" r="3" />
+      <path d="m19.2 19.2 2 2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.8" cy="10.8" r="6.8" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
+  filter: (
+    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5z" />
+  ),
+  list: (
+    <>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <path d="M4 6h.01M4 12h.01M4 18h.01" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" />
+      <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  chevron: <path d="m9 18 6-6-6-6" />,
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+  phone: (
+    <path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-4-2-2 2a14 14 0 0 1-6-6l2-2-2-4z" />
+  ),
+  close: <path d="m18 6-12 12M6 6l12 12" />,
+}
+
+function Icon({ name, size = 18, className = '' }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {ICON_PATHS[name] || ICON_PATHS.users}
+    </svg>
+  )
+}
+
+function normaliseEmployee(employee, index) {
+  return {
+    id: String(employee.id || employee.employeeId || `EMP-${index + 1}`),
+    name: employee.name || employee.fullName || 'Unnamed employee',
+    role: employee.role || employee.designation || employee.position || '',
+    department: employee.department || '',
+    office: employee.office || employee.location || '',
+    reportingTo: employee.reportingTo || employee.reportingManager || employee.manager || '',
+    email: employee.email || employee.workEmail || '',
+    phone: employee.phone || employee.mobile || employee.contactNumber || '',
+    joiningDate: employee.joiningDate || employee.joinedAt || '',
+    status: employee.status || employee.employmentStatus || 'Active',
+    updated: employee.updated || employee.updatedAt || '',
+    avatar: employee.avatar || employee.photoUrl || employee.profileImage || '',
+    kycStatus: employee.kycStatus || employee.kyc?.status || '',
+    pccStatus: employee.pccStatus || employee.pcc?.status || '',
+    warningStatus: employee.warningStatus || '',
+    raw: employee,
+  }
+}
+
+function cleanLabel(value) {
+  return String(value || '').trim().toLowerCase()
+}
+
+function isOneOf(value, list) {
+  return list.includes(cleanLabel(value))
+}
+
+function isInactive(employee) {
+  return isOneOf(employee.status, [
+    'inactive',
+    'resignated',
+    'resigned',
+    'blocked / suspended',
+    'suspended',
+    'terminated',
+    'termination',
+  ])
+}
+
+function isOnLeave(employee) {
+  return isOneOf(employee.status, ['leave', 'on leave', 'leave of absence'])
+}
+
+function isPending(value) {
+  return isOneOf(value, ['pending', 'not submitted'])
+}
+
+function percentage(part, total) {
+  if (!total) return '0.0%'
+  return `${((part / total) * 100).toFixed(1)}%`
+}
+
+function formatDate(value) {
+  if (!value) return DASH
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function initials(name) {
+  return String(name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0] || '')
+    .join('')
+    .toUpperCase()
+}
+
+function statusClass(status) {
+  const value = cleanLabel(status)
+  if (value.includes('pip')) return 'pip'
+  if (value.includes('suspend') || value.includes('blocked')) return 'suspended'
+  if (value.includes('leave')) return 'leave'
+  if (value.includes('notice')) return 'notice'
+  if (value.includes('warning')) return 'warning'
+  if (value.includes('terminat') || value.includes('resign')) return 'inactive'
+  if (value === 'active') return 'active'
+  return 'neutral'
+}
+
+function Avatar({ employee }) {
+  return employee.avatar ? (
+    <img className="hrms-employee-avatar" src={employee.avatar} alt="" />
+  ) : (
+    <span className="hrms-employee-avatar hrms-employee-avatar--initials" aria-hidden="true">
+      {initials(employee.name)}
+    </span>
+  )
+}
+
+function KpiCard({ item }) {
+  return (
+    <article className={`hrms-employee-kpi hrms-employee-kpi--${item.tone}`}>
+      <span className="hrms-employee-kpi-icon">
+        <Icon name={item.icon} size={25} />
+      </span>
+      <span className="hrms-employee-kpi-content">
+        <span className="hrms-employee-kpi-label">{item.label}</span>
+        <span className="hrms-employee-kpi-value-row">
+          <strong>{item.value}</strong>
+          {item.percentage && (
+            <span className="hrms-employee-kpi-percentage">{item.percentage}</span>
+          )}
+        </span>
+        {item.note && <span className="hrms-employee-kpi-note">{item.note}</span>}
+      </span>
+    </article>
+  )
+}
+
+function EmployeeDetails({ employee, onClose }) {
+  if (!employee) return null
+
+  const fields = [
+    ['Employee ID', employee.id],
+    ['Role', employee.role],
+    ['Department', employee.department],
+    ['Office', employee.office],
+    ['Reporting To', employee.reportingTo],
+    ['Email', employee.email],
+    ['Phone', employee.phone],
+    ['Joining Date', formatDate(employee.joiningDate)],
+    ['Current Status', employee.status],
+    ['KYC Status', employee.kycStatus],
+    ['PCC Status', employee.pccStatus],
+  ]
+
+  return (
+    <div className="hrms-employee-modal-backdrop" onClick={onClose}>
+      <section
+        className="hrms-employee-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="hrms-employee-modal-title"
+        onClick={event => event.stopPropagation()}
+      >
+        <header className="hrms-employee-modal-header">
+          <div className="hrms-employee-modal-person">
+            <Avatar employee={employee} />
+            <div>
+              <h2 id="hrms-employee-modal-title">{employee.name}</h2>
+              <p>{employee.role || 'Role not provided'}</p>
+            </div>
+          </div>
+          <button className="hrms-employee-icon-button" type="button" onClick={onClose} aria-label="Close employee details">
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className="hrms-employee-detail-grid">
+          {fields.map(([label, value]) => (
+            <div className="hrms-employee-detail-item" key={label}>
+              <span>{label}</span>
+              <strong>{value || DASH}</strong>
+            </div>
+          ))}
+        </div>
+        <footer className="hrms-employee-modal-footer">
+          <button className="hrms-employee-button hrms-employee-button--secondary" type="button" onClick={onClose}>
+            Close
+          </button>
+        </footer>
+      </section>
+    </div>
+  )
+}
+
+/**
+ * HRMS employee directory.
+ *
+ * `employees` is optional. When supplied by the parent/API, it replaces the
+ * sample EMPLOYEE_STATUS records from src/data/hrms.js.
+ *
+ * Optional callbacks:
+ * - onAddEmployee(): open the application's existing employee creation flow.
+ * - onEditEmployee(employee): open the application's existing edit flow.
+ */
+export default function Employees({
+  employees: employeeRecords,
+  onAddEmployee,
+  onEditEmployee,
+}) {
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState({
+    department: 'All Departments',
+    office: 'All Offices',
+    role: 'All Roles',
+    status: 'All Status',
+  })
+  const [viewMode, setViewMode] = useState('list')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
+  const [activeEmployee, setActiveEmployee] = useState(null)
+  const [openMenuId, setOpenMenuId] = useState(null)
+  const [notice, setNotice] = useState('')
+
+  const sourceRecords = Array.isArray(employeeRecords)
+    ? employeeRecords
+    : DEFAULT_EMPLOYEES
+
+  const employees = useMemo(
+    () => sourceRecords.map(normaliseEmployee),
+    [sourceRecords]
+  )
+
+  const stats = useMemo(() => {
+    const total = employees.length
+    const onLeave = employees.filter(isOnLeave).length
+    const inactive = employees.filter(isInactive).length
+    const active = Math.max(0, total - onLeave - inactive)
+
+    return {
+      total,
+      active,
+      onLeave,
+      inactive,
+      pip: employees.filter(employee =>
+        cleanLabel(employee.status) === 'active pip' ||
+        cleanLabel(employee.status) === 'on pip'
+      ).length,
+      suspension: employees.filter(employee =>
+        isOneOf(employee.status, ['blocked / suspended', 'suspended'])
+      ).length,
+      notice: employees.filter(employee =>
+        cleanLabel(employee.status) === 'notice period'
+      ).length,
+      warning: employees.filter(employee =>
+        cleanLabel(employee.status) === 'warning period' ||
+        Boolean(employee.warningStatus)
+      ).length,
+      termination: employees.filter(employee =>
+        isOneOf(employee.status, ['terminated', 'termination'])
+      ).length,
+      kycPending: employees.filter(employee => isPending(employee.kycStatus)).length,
+      pccPending: employees.filter(employee => isPending(employee.pccStatus)).length,
+    }
+  }, [employees])
+
+  const primaryCards = [
+    {
+      label: 'Total Staff',
+      value: stats.total,
+      note: 'Employee records',
+      icon: 'users',
+      tone: 'blue',
+    },
+    {
+      label: 'Active',
+      value: stats.active,
+      percentage: percentage(stats.active, stats.total),
+      icon: 'check',
+      tone: 'green',
+    },
+    {
+      label: 'On Leave',
+      value: stats.onLeave,
+      percentage: percentage(stats.onLeave, stats.total),
+      icon: 'leave',
+      tone: 'orange',
+    },
+    {
+      label: 'Inactive',
+      value: stats.inactive,
+      percentage: percentage(stats.inactive, stats.total),
+      icon: 'inactive',
+      tone: 'red',
+    },
+  ]
+
+  const secondaryCards = [
+    { label: 'On PIP', value: stats.pip, icon: 'pip', tone: 'purple' },
+    { label: 'Suspension', value: stats.suspension, icon: 'suspension', tone: 'red' },
+    { label: 'Notice Period', value: stats.notice, icon: 'calendarClock', tone: 'blue' },
+    { label: 'Warning Period', value: stats.warning, icon: 'warning', tone: 'orange' },
+    { label: 'Termination', value: stats.termination, icon: 'userX', tone: 'red' },
+    { label: 'KYC Pending', value: stats.kycPending, icon: 'idCard', tone: 'amber' },
+    { label: 'PCC Pending', value: stats.pccPending, icon: 'fileSearch', tone: 'teal' },
+  ]
+
+  const departments = useMemo(
+    () => [...new Set(employees.map(employee => employee.department).filter(Boolean))].sort(),
+    [employees]
+  )
+  const offices = useMemo(
+    () => [...new Set(employees.map(employee => employee.office).filter(Boolean))].sort(),
+    [employees]
+  )
+  const roles = useMemo(
+    () => [...new Set(employees.map(employee => employee.role).filter(Boolean))].sort(),
+    [employees]
+  )
+  const statuses = useMemo(
+    () => [
+      ...new Set([
+        ...EMPLOYEE_STATUSES,
+        'Active',
+        'Warning Period',
+        'Terminated',
+        ...employees.map(employee => employee.status).filter(Boolean),
+      ]),
+    ],
+    [employees]
+  )
+
+  const filteredEmployees = useMemo(() => {
+    const query = cleanLabel(search)
+    return employees.filter(employee => {
+      const matchesSearch =
+        !query ||
+        [
+          employee.name,
+          employee.id,
+          employee.role,
+          employee.department,
+          employee.office,
+          employee.reportingTo,
+          employee.email,
+          employee.phone,
+          employee.status,
+        ].some(value => cleanLabel(value).includes(query))
+
+      const matchesDepartment =
+        filters.department === 'All Departments' ||
+        employee.department === filters.department
+      const matchesOffice =
+        filters.office === 'All Offices' ||
+        employee.office === filters.office
+      const matchesRole =
+        filters.role === 'All Roles' || employee.role === filters.role
+      const matchesStatus =
+        filters.status === 'All Status' || employee.status === filters.status
+
+      return (
+        matchesSearch &&
+        matchesDepartment &&
+        matchesOffice &&
+        matchesRole &&
+        matchesStatus
+      )
+    })
+  }, [employees, search, filters])
+
+  const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const pageStart = (safePage - 1) * PAGE_SIZE
+  const pageEmployees = filteredEmployees.slice(pageStart, pageStart + PAGE_SIZE)
+  const firstVisible = filteredEmployees.length ? pageStart + 1 : 0
+  const lastVisible = Math.min(pageStart + PAGE_SIZE, filteredEmployees.length)
+  const allPageSelected =
+    pageEmployees.length > 0 &&
+    pageEmployees.every(employee => selectedIds.has(employee.id))
+
+  function updateFilter(key, value) {
+    setFilters(previous => ({ ...previous, [key]: value }))
+    setCurrentPage(1)
+  }
+
+  function updateSearch(value) {
+    setSearch(value)
+    setCurrentPage(1)
+  }
+
+  function toggleEmployee(id) {
+    setSelectedIds(previous => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function toggleCurrentPage() {
+    setSelectedIds(previous => {
+      const next = new Set(previous)
+      if (allPageSelected) {
+        pageEmployees.forEach(employee => next.delete(employee.id))
+      } else {
+        pageEmployees.forEach(employee => next.add(employee.id))
+      }
+      return next
+    })
+  }
+
+  function handleAddEmployee() {
+    if (onAddEmployee) {
+      onAddEmployee()
+    } else {
+      setNotice('Connect the Add Employee button to your employee creation form.')
+    }
+  }
+
+  async function copyEmployeeId(employee) {
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+        throw new Error('Clipboard unavailable')
+      }
+      await navigator.clipboard.writeText(employee.id)
+      setNotice(`Copied ${employee.id}`)
+    } catch {
+      setNotice('Copy is unavailable in this browser. Employee ID: ' + employee.id)
+    }
+    setOpenMenuId(null)
+  }
+
+  function handleEditEmployee(employee) {
+    if (onEditEmployee) onEditEmployee(employee.raw)
+    else setNotice('Connect this action to your employee editing form.')
+    setOpenMenuId(null)
+  }
+
+  const pageNumbers = (() => {
+    const start = Math.max(1, Math.min(safePage - 2, totalPages - 4))
+    return Array.from(
+      { length: Math.min(5, totalPages) },
+      (_, index) => start + index
+    )
+  })()
+
+  return (
+    <main className="hrms-employees-page">
+      <header className="hrms-employees-heading">
+        <div>
+          <h1>Employees</h1>
+          <p>Manage and view all employees across the organization.</p>
+        </div>
+        <button
+          className="hrms-employee-button hrms-employee-button--primary"
+          type="button"
+          onClick={handleAddEmployee}
+        >
+          <Icon name="plus" size={19} />
+          <span>Add Employee</span>
+        </button>
+      </header>
+
+      <section className="hrms-employee-kpi-section" aria-label="Employee statistics">
+        <div className="hrms-employee-kpi-grid hrms-employee-kpi-grid--primary">
+          {primaryCards.map(item => <KpiCard key={item.label} item={item} />)}
+        </div>
+        <div className="hrms-employee-kpi-grid hrms-employee-kpi-grid--secondary">
+          {secondaryCards.map(item => <KpiCard key={item.label} item={item} />)}
+        </div>
+      </section>
+
+      <section className="hrms-employee-toolbar" aria-label="Employee filters">
+        <div className="hrms-employee-select-filters">
+          <label className="hrms-employee-select-wrap">
+            <span className="hrms-employee-sr-only">Filter by department</span>
+            <select
+              value={filters.department}
+              onChange={event => updateFilter('department', event.target.value)}
+            >
+              <option>All Departments</option>
+              {departments.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="hrms-employee-select-wrap">
+            <span className="hrms-employee-sr-only">Filter by office</span>
+            <select
+              value={filters.office}
+              onChange={event => updateFilter('office', event.target.value)}
+            >
+              <option>All Offices</option>
+              {offices.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="hrms-employee-select-wrap">
+            <span className="hrms-employee-sr-only">Filter by role</span>
+            <select
+              value={filters.role}
+              onChange={event => updateFilter('role', event.target.value)}
+            >
+              <option>All Roles</option>
+              {roles.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <label className="hrms-employee-select-wrap">
+            <span className="hrms-employee-sr-only">Filter by status</span>
+            <select
+              value={filters.status}
+              onChange={event => updateFilter('status', event.target.value)}
+            >
+              <option>All Status</option>
+              {statuses.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <label className="hrms-employee-search">
+          <Icon name="filter" size={19} />
+          <span className="hrms-employee-sr-only">Search employees</span>
+          <input
+            type="search"
+            value={search}
+            onChange={event => updateSearch(event.target.value)}
+            placeholder="Filter employees..."
+          />
+        </label>
+
+        <div className="hrms-employee-view-toggle" role="group" aria-label="Choose employee view">
+          <button
+            type="button"
+            className={viewMode === 'list' ? 'is-active' : ''}
+            onClick={() => setViewMode('list')}
+            aria-label="List view"
+            aria-pressed={viewMode === 'list'}
+          >
+            <Icon name="list" size={20} />
+          </button>
+          <button
+            type="button"
+            className={viewMode === 'grid' ? 'is-active' : ''}
+            onClick={() => setViewMode('grid')}
+            aria-label="Grid view"
+            aria-pressed={viewMode === 'grid'}
+          >
+            <Icon name="grid" size={19} />
+          </button>
+        </div>
+      </section>
+
+      {notice && (
+        <div className="hrms-employee-notice" role="status">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice('')} aria-label="Dismiss message">
+            <Icon name="close" size={15} />
+          </button>
+        </div>
+      )}
+
+      {viewMode === 'list' ? (
+        <section className="hrms-employee-table-card" aria-label="Employee directory">
+          <div className="hrms-employee-table-scroll">
+            <table className="hrms-employee-table">
+              <thead>
+                <tr>
+                  <th className="hrms-employee-checkbox-cell">
+                    <input
+                      type="checkbox"
+                      checked={allPageSelected}
+                      onChange={toggleCurrentPage}
+                      aria-label="Select all employees on this page"
+                    />
+                  </th>
+                  <th>Employee</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Office</th>
+                  <th>Reporting To</th>
+                  <th>Contact</th>
+                  <th>Joining Date</th>
+                  <th>Status</th>
+                  <th className="hrms-employee-actions-heading">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageEmployees.map(employee => (
+                  <tr key={employee.id}>
+                    <td className="hrms-employee-checkbox-cell">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(employee.id)}
+                        onChange={() => toggleEmployee(employee.id)}
+                        aria-label={`Select ${employee.name}`}
+                      />
+                    </td>
+                    <td>
+                      <div className="hrms-employee-person">
+                        <Avatar employee={employee} />
+                        <span>
+                          <strong>{employee.name}</strong>
+                          <small>{employee.id}</small>
+                        </span>
+                      </div>
+                    </td>
+                    <td>{employee.role || DASH}</td>
+                    <td>{employee.department || DASH}</td>
+                    <td>{employee.office || DASH}</td>
+                    <td>{employee.reportingTo || DASH}</td>
+                    <td>
+                      <div className="hrms-employee-contact">
+                        {employee.email ? (
+                          <span><Icon name="mail" size={14} />{employee.email}</span>
+                        ) : null}
+                        {employee.phone ? (
+                          <span><Icon name="phone" size={14} />{employee.phone}</span>
+                        ) : null}
+                        {!employee.email && !employee.phone ? DASH : null}
+                      </div>
+                    </td>
+                    <td>{formatDate(employee.joiningDate)}</td>
+                    <td>
+                      <span className={`hrms-employee-status hrms-employee-status--${statusClass(employee.status)}`}>
+                        {employee.status}
+                      </span>
+                    </td>
+                    <td className="hrms-employee-actions-cell">
+                      <button
+                        className="hrms-employee-icon-button"
+                        type="button"
+                        onClick={() => setActiveEmployee(employee)}
+                        aria-label={`View ${employee.name}`}
+                        title="View employee"
+                      >
+                        <Icon name="eye" size={18} />
+                      </button>
+                      <div className="hrms-employee-menu-wrap">
+                        <button
+                          className="hrms-employee-icon-button"
+                          type="button"
+                          onClick={() => setOpenMenuId(openMenuId === employee.id ? null : employee.id)}
+                          aria-label={`More actions for ${employee.name}`}
+                          aria-expanded={openMenuId === employee.id}
+                        >
+                          <Icon name="more" size={18} />
+                        </button>
+                        {openMenuId === employee.id && (
+                          <div className="hrms-employee-row-menu">
+                            <button type="button" onClick={() => { setActiveEmployee(employee); setOpenMenuId(null) }}>
+                              View details
+                            </button>
+                            <button type="button" onClick={() => handleEditEmployee(employee)}>
+                              Edit employee
+                            </button>
+                            <button type="button" onClick={() => copyEmployeeId(employee)}>
+                              Copy employee ID
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {pageEmployees.length === 0 && (
+                  <tr>
+                    <td colSpan="10" className="hrms-employee-empty">
+                      No employees match your search or filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : (
+        <section className="hrms-employee-grid-view" aria-label="Employee cards">
+          {pageEmployees.map(employee => (
+            <article className="hrms-employee-grid-card" key={employee.id}>
+              <div className="hrms-employee-grid-card-top">
+                <Avatar employee={employee} />
+                <span className={`hrms-employee-status hrms-employee-status--${statusClass(employee.status)}`}>
+                  {employee.status}
+                </span>
+              </div>
+              <h3>{employee.name}</h3>
+              <p>{employee.role || DASH}</p>
+              <div className="hrms-employee-grid-meta">
+                <span>{employee.id}</span>
+                <span>{employee.department || DASH}</span>
+                <span>{employee.office || DASH}</span>
+              </div>
+              <button
+                className="hrms-employee-button hrms-employee-button--secondary"
+                type="button"
+                onClick={() => setActiveEmployee(employee)}
+              >
+                <Icon name="eye" size={16} />
+                View details
+              </button>
+            </article>
+          ))}
+          {pageEmployees.length === 0 && (
+            <div className="hrms-employee-empty-card">
+              No employees match your search or filters.
+            </div>
+          )}
+        </section>
+      )}
+
+      <footer className="hrms-employee-pagination">
+        <span className="hrms-employee-pagination-summary">
+          Showing {firstVisible}–{lastVisible} of {filteredEmployees.length} employees
+          {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
+        </span>
+        <div className="hrms-employee-pagination-controls">
+          <button
+            type="button"
+            className="hrms-employee-page-button"
+            disabled={safePage === 1}
+            onClick={() => setCurrentPage(1)}
+            aria-label="First page"
+          >
+            «
+          </button>
+          {pageNumbers.map(page => (
+            <button
+              type="button"
+              key={page}
+              className={`hrms-employee-page-button${safePage === page ? ' is-active' : ''}`}
+              onClick={() => setCurrentPage(page)}
+              aria-current={safePage === page ? 'page' : undefined}
+            >
+              {page}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="hrms-employee-page-button"
+            disabled={safePage === totalPages}
+            onClick={() => setCurrentPage(page => Math.min(page + 1, totalPages))}
+            aria-label="Next page"
+          >
+            <Icon name="chevron" size={17} />
+          </button>
+        </div>
+        <label className="hrms-employee-go-to">
+          <span>Go to:</span>
+          <input
+            type="number"
+            min="1"
+            max={totalPages}
+            value={safePage}
+            onChange={event => {
+              const nextPage = Number(event.target.value)
+              if (nextPage >= 1 && nextPage <= totalPages) setCurrentPage(nextPage)
+            }}
+            aria-label="Go to page number"
+          />
+        </label>
+      </footer>
+
+      <EmployeeDetails employee={activeEmployee} onClose={() => setActiveEmployee(null)} />
+    </main>
+  )
+}

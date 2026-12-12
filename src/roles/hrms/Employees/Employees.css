@@ -1,0 +1,952 @@
+/* Employee directory page.
+   Styles are scoped to .hrms-employees-page to avoid changing other HRMS screens. */
+
+.hrms-employees-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  color: var(--navy, #101936);
+}
+
+.hrms-employees-page *,
+.hrms-employees-page *::before,
+.hrms-employees-page *::after {
+  box-sizing: border-box;
+}
+
+.hrms-employees-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hrms-employees-heading h1 {
+  margin: 0 0 5px;
+  color: var(--navy, #101936);
+  font-size: clamp(25px, 2.2vw, 34px);
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.hrms-employees-heading p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.hrms-employee-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.hrms-employee-button:active {
+  transform: translateY(1px);
+}
+
+.hrms-employee-button--primary {
+  flex: none;
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
+  border-color: var(--primary, #1647c8);
+}
+
+.hrms-employee-button--primary:hover {
+  filter: brightness(.94);
+}
+
+.hrms-employee-button--secondary {
+  color: var(--primary, #1647c8);
+  background: #fff;
+  border-color: var(--line, #dce3f7);
+}
+
+.hrms-employee-button--secondary:hover {
+  background: #f5f7ff;
+  border-color: var(--primary, #1647c8);
+}
+
+.hrms-employee-kpi-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hrms-employee-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hrms-employee-kpi {
+  min-width: 0;
+  min-height: 98px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: var(--white, #fff);
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-employee-kpi-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.hrms-employee-kpi-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hrms-employee-kpi-label {
+  color: #28375f;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.hrms-employee-kpi-value-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.hrms-employee-kpi-value-row strong {
+  color: var(--navy, #101936);
+  font-size: 27px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrms-employee-kpi-percentage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(20, 145, 77, .11);
+  color: #08783b;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrms-employee-kpi-note {
+  color: var(--mute, #66718e);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.hrms-employee-kpi--blue .hrms-employee-kpi-icon {
+  color: #1748c8;
+  background: #e5edff;
+}
+
+.hrms-employee-kpi--green .hrms-employee-kpi-icon {
+  color: #07874b;
+  background: #dff5e9;
+}
+
+.hrms-employee-kpi--orange .hrms-employee-kpi-icon {
+  color: #e9820a;
+  background: #fff0d9;
+}
+
+.hrms-employee-kpi--red .hrms-employee-kpi-icon {
+  color: #d51e3d;
+  background: #ffe4e9;
+}
+
+.hrms-employee-kpi--purple .hrms-employee-kpi-icon {
+  color: #7552bd;
+  background: #eee8ff;
+}
+
+.hrms-employee-kpi--amber .hrms-employee-kpi-icon {
+  color: #b77908;
+  background: #fff2d6;
+}
+
+.hrms-employee-kpi--teal .hrms-employee-kpi-icon {
+  color: #078b91;
+  background: #def6f4;
+}
+
+/* Toolbar */
+.hrms-employee-toolbar {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hrms-employee-select-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.hrms-employee-select-wrap {
+  position: relative;
+  min-width: 125px;
+}
+
+.hrms-employee-select-wrap select {
+  width: 100%;
+  min-height: 42px;
+  appearance: none;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  padding: 0 31px 0 12px;
+  color: var(--navy, #101936);
+  background: var(--white, #fff);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.hrms-employee-select-wrap::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 13px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.7px solid #33436d;
+  border-bottom: 1.7px solid #33436d;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.hrms-employee-select-wrap select:focus,
+.hrms-employee-search:focus-within,
+.hrms-employee-go-to input:focus {
+  border-color: var(--primary, #1647c8);
+  box-shadow: 0 0 0 3px rgba(22, 71, 200, .08);
+}
+
+.hrms-employee-search {
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  padding: 0 13px;
+  color: #52658f;
+  background: var(--white, #fff);
+}
+
+.hrms-employee-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--navy, #101936);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.hrms-employee-search input::placeholder {
+  color: #7783a1;
+  opacity: 1;
+}
+
+.hrms-employee-view-toggle {
+  display: flex;
+  gap: 7px;
+  padding: 3px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.hrms-employee-view-toggle button {
+  width: 37px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #63749d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hrms-employee-view-toggle button.is-active {
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid #cbd9ff;
+  border-radius: 8px;
+  color: #23478f;
+  background: #f2f6ff;
+  font-size: 12px;
+}
+
+.hrms-employee-notice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Employee table */
+.hrms-employee-table-card {
+  min-width: 0;
+  overflow: visible;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: var(--white, #fff);
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-employee-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.hrms-employee-table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--navy, #101936);
+  font-size: 12px;
+}
+
+.hrms-employee-table thead th {
+  height: 48px;
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--line, #dce3f7);
+  color: #182447;
+  background: #f1f4ff;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hrms-employee-table thead th:first-child {
+  border-top-left-radius: 11px;
+}
+
+.hrms-employee-table thead th:last-child {
+  border-top-right-radius: 11px;
+}
+
+.hrms-employee-table tbody td {
+  height: 69px;
+  padding: 9px 11px;
+  border-bottom: 1px solid #e8edf8;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+.hrms-employee-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hrms-employee-table tbody tr:hover {
+  background: #fbfcff;
+}
+
+.hrms-employee-checkbox-cell {
+  width: 42px;
+  padding-left: 17px !important;
+  padding-right: 4px !important;
+  text-align: center !important;
+}
+
+.hrms-employee-checkbox-cell input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--primary, #1647c8);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.hrms-employee-person {
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hrms-employee-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+  color: #1748a5;
+  background: #e6edff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.hrms-employee-avatar--initials {
+  border: 1px solid #d7e2ff;
+}
+
+.hrms-employee-person > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hrms-employee-person strong {
+  color: #152344;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hrms-employee-person small {
+  color: #52658f;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.hrms-employee-contact {
+  min-width: 135px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hrms-employee-contact span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hrms-employee-contact svg {
+  flex: none;
+  color: #405a9a;
+}
+
+.hrms-employee-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  max-width: 145px;
+  border-radius: 18px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hrms-employee-status--active {
+  color: #08783e;
+  background: #def5e9;
+}
+
+.hrms-employee-status--leave {
+  color: #1762c5;
+  background: #e3efff;
+}
+
+.hrms-employee-status--pip,
+.hrms-employee-status--warning {
+  color: #9a6411;
+  background: #fff1d8;
+}
+
+.hrms-employee-status--suspended,
+.hrms-employee-status--inactive {
+  color: #c21f3c;
+  background: #ffe5e9;
+}
+
+.hrms-employee-status--notice {
+  color: #6945a8;
+  background: #eee7fb;
+}
+
+.hrms-employee-status--neutral {
+  color: #5d6882;
+  background: #edf0f7;
+}
+
+.hrms-employee-actions-heading {
+  text-align: center !important;
+}
+
+.hrms-employee-actions-cell {
+  position: relative;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hrms-employee-icon-button {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  color: var(--primary, #1647c8);
+  background: #f8faff;
+  cursor: pointer;
+}
+
+.hrms-employee-icon-button:hover {
+  border-color: #aebff2;
+  background: #edf2ff;
+}
+
+.hrms-employee-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.hrms-employee-row-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 158px;
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(22, 42, 88, .14);
+}
+
+.hrms-employee-row-menu button {
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: #26365e;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hrms-employee-row-menu button:hover {
+  color: var(--primary, #1647c8);
+  background: #f1f5ff;
+}
+
+.hrms-employee-empty {
+  height: 100px !important;
+  color: var(--mute, #66718e);
+  text-align: center;
+}
+
+/* Grid view */
+.hrms-employee-grid-view {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hrms-employee-grid-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-employee-grid-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hrms-employee-grid-card h3 {
+  margin: 2px 0 0;
+  color: var(--navy, #101936);
+  font-size: 14px;
+}
+
+.hrms-employee-grid-card p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-employee-grid-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 0;
+  border-top: 1px solid #edf0f8;
+  color: #52617f;
+  font-size: 11px;
+}
+
+.hrms-employee-empty-card {
+  grid-column: 1 / -1;
+  padding: 32px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 10px;
+  color: var(--mute, #66718e);
+  background: #fff;
+  text-align: center;
+}
+
+/* Pagination */
+.hrms-employee-pagination {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 22px;
+  color: var(--navy, #101936);
+}
+
+.hrms-employee-pagination-summary {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.hrms-employee-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hrms-employee-page-button {
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  color: #24355f;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.hrms-employee-page-button:hover:not(:disabled) {
+  border-color: #9fb4ef;
+  background: #f3f6ff;
+}
+
+.hrms-employee-page-button.is-active {
+  border-color: var(--primary, #1647c8);
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-page-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.hrms-employee-go-to {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #52617f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hrms-employee-go-to input {
+  width: 45px;
+  height: 34px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  padding: 0 5px;
+  color: var(--navy, #101936);
+  background: #fff;
+  text-align: center;
+  font: inherit;
+}
+
+/* Employee details dialog */
+.hrms-employee-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 22, 48, .42);
+}
+
+.hrms-employee-modal {
+  width: min(620px, 100%);
+  max-height: min(85vh, 720px);
+  overflow-y: auto;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(10, 25, 63, .2);
+}
+
+.hrms-employee-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 19px 21px;
+  border-bottom: 1px solid #edf0f8;
+}
+
+.hrms-employee-modal-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hrms-employee-modal-person h2 {
+  margin: 0 0 3px;
+  color: var(--navy, #101936);
+  font-size: 17px;
+}
+
+.hrms-employee-modal-person p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-employee-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px 21px;
+}
+
+.hrms-employee-detail-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid #edf0f8;
+}
+
+.hrms-employee-detail-item span {
+  color: var(--mute, #66718e);
+  font-size: 11px;
+}
+
+.hrms-employee-detail-item strong {
+  overflow-wrap: anywhere;
+  color: var(--navy, #101936);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hrms-employee-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 21px 19px;
+}
+
+.hrms-employee-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Responsive layout */
+@media (max-width: 1250px) {
+  .hrms-employee-toolbar {
+    grid-template-columns: 1fr minmax(180px, 1fr) auto;
+  }
+
+  .hrms-employee-select-filters {
+    gap: 7px;
+  }
+
+  .hrms-employee-select-wrap {
+    min-width: 112px;
+  }
+
+  .hrms-employee-kpi {
+    padding: 13px;
+    gap: 11px;
+  }
+
+  .hrms-employee-kpi-icon {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hrms-employee-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hrms-employee-toolbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .hrms-employee-select-filters {
+    grid-column: 1 / -1;
+  }
+
+  .hrms-employee-search {
+    grid-column: 1;
+  }
+
+  .hrms-employee-view-toggle {
+    grid-column: 2;
+  }
+
+  .hrms-employee-grid-view {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hrms-employees-page {
+    gap: 16px;
+  }
+
+  .hrms-employees-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+
+  .hrms-employees-heading .hrms-employee-button {
+    align-self: flex-start;
+  }
+
+  .hrms-employees-heading p {
+    font-size: 13px;
+  }
+
+  .hrms-employee-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .hrms-employee-kpi {
+    min-height: 78px;
+  }
+
+  .hrms-employee-kpi-icon {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+  }
+
+  .hrms-employee-kpi-value-row strong {
+    font-size: 24px;
+  }
+
+  .hrms-employee-toolbar {
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+  }
+
+  .hrms-employee-select-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hrms-employee-select-wrap {
+    min-width: 0;
+  }
+
+  .hrms-employee-search {
+    min-width: 0;
+  }
+
+  .hrms-employee-grid-view {
+    grid-template-columns: 1fr;
+  }
+
+  .hrms-employee-pagination {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 11px;
+  }
+
+  .hrms-employee-pagination-controls {
+    flex-wrap: wrap;
+  }
+
+  .hrms-employee-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

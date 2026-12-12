@@ -96,3 +96,16 @@ These are the current updated files of the sales panel, your goal is to tell me 
 1) Turn the Other areas Table into regular size like The Program Level Table and Requirements Table, and the contents inside the Other areas table should be in a single column which is currently divided into two columns and the sequence should be : Country, Province | State, Field of study, Specialisation, Category, Duration of program. All in one single column one after another. Make sure you just have to change the layout. Not the functionality or any other inputs, keep it as it is. 2) Change the "Other Areas" Table Name to "Destination & Other Areas" 3) Integrate the quick filter buttons feature at the bottom using the provided code in the AdvancedFilters.jsx and css.
 <h3>
 <div>
+
+
+Don't work on anything to exhaust any tokens, Listen to me : These are the things which I know will be difficult for me to execute, your goal is understand these problems and tell me step by step process of how I will execute it in our current project, I'll be using prisma and postresql for backend but if these problems require any other tech any optimal suggestions are also welcomed. These are the stuff which I think will be hard to execute : 1) For the attendance punching feature : What I want is when a user click on punch my attendance button server asks for permission to read current location and it should matches the location nearby the office which ensures that the employee is punching address from the office or user could only punch attendance after connecting with the office's wifi, explain the working of both methods and how I could integrate it in my current project easily step by step guide. 2) Call recording feature : Our RMs uses company's android phones to talk with respective agents and there is a feature in the ui where call will be recorded and manager could read the description written by the employee after every call along with the call recording listening feature. What I'm thinking if the audio file will be first converted into URL and gets stored in the DB and the data will reflect accordingly.
+
+3) Import button feature for the scrapped data : Manager will import the scrapped data into a formatted predefined excel sheet will fixed primary columns and after putting the scrapped data into the excel file it will ask for the distribution to the employees to call. Like manager will select distribution among the employee's like 1-100 entries assigned to employee 1, 100-200 entries assigned to employee. 
+
+
+
+For the HRMS's Employees Sidebar panel I want this attached image page while preserving the current ui of my project with these changes from the attached image : 1) Just like the top Kpi cards of Total Staff, Active, On Leave etc. from the attached image add more cards below them for On PIP, Suspension, Notice-Period, Warning Period, Termination, KYC pending, PCC Pending with appropriate respective icons.
+
+
+<div>
+Your goal is to tell me which files to add or alter in my current project to achieve these while preserving the current ui of my project
