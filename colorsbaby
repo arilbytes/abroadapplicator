@@ -128,3 +128,7 @@ Here's the sales panel and employee panel jsx and css, your goal is to only work
 <div>
 You already know how the current project works by roles and their separate views now I'm planning to add pages/content into the different sidebar options for different user view, and this employee page ( attached jsx and css) I think could be reusable so I don't want to make separate pages files for separate users, instead I'm planning to showcase dashboard depending on RBAC constraints, which means some user would see extra contents, have exclusive permissions to perform some actions and some would only see what's necessary to them. Your goal is to make this page reusable and tell me where to place it after analyzing the current architecture of my project and which current files to alter so that users will get to see and perform actions based on predefined RBAC conditions, These are the current conditions I want each user's view to showcase : Founder's view : This Employees page should get modified a little first, the layout for this employee page will stay the same just the content s
 <div>
+
+
+<div>
+These alignment changes I want in the employee list table : 1) The Topbar : The texts inside the primary topbar should be centred alligned 

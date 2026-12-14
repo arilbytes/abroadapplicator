@@ -333,6 +333,7 @@
   --emp-head-color: var(--white, #fff);
   --emp-head-divider: rgba(255, 255, 255, 0.18);
   --emp-head-leading: 1.2;
+  --emp-head-pad-y: 13px;      /* header height = this x2 + one 12px/1.2 text line (same as Sales .sp-entries-table th) */
 
   --emp-cell-size: 12px;
   --emp-cell-weight: 300;
@@ -366,7 +367,7 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 1180px;           /* scroll sideways instead of squeezing the contents */
+  min-width: 1183px;           /* scroll sideways instead of squeezing the contents */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -380,7 +381,7 @@
 /* --- Header row: navy fill, white heavy uppercase text ------------ */
 .hrms-employee-table thead th {
   height: auto;
-  padding: 13px var(--emp-cell-pad-x);
+  padding: var(--emp-head-pad-y) var(--emp-cell-pad-x);
   border-bottom: 0;
   border-right: 1px solid var(--emp-head-divider);
   color: var(--emp-head-color);
@@ -392,7 +393,7 @@
   line-height: var(--emp-head-leading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  white-space: normal;
+  white-space: nowrap;         /* keep every header on one line so the row height matches Sales */
 }
 
 .hrms-employee-table thead th:last-child {
@@ -436,12 +437,12 @@
 }
 
 /* --- Column sizing (fixed layout; widths add up to the min-width) --- */
-.hrms-employee-table thead th:nth-child(1) { width: 52px; }    /* Sr. No. */
+.hrms-employee-table thead th:nth-child(1) { width: 72px; }    /* Sr. No. */
 .hrms-employee-table thead th:nth-child(2) { width: 180px; }   /* Employee */
-.hrms-employee-table thead th:nth-child(3) { width: 320px; }   /* Business Contact */
+.hrms-employee-table thead th:nth-child(3) { width: 280px; }   /* Business Contact */
 .hrms-employee-table thead th:nth-child(4) { width: 125px; }   /* Designation */
-.hrms-employee-table thead th:nth-child(5) { width: 110px; }   /* Department */
-.hrms-employee-table thead th:nth-child(6) { width: 105px; }   /* Joining Date */
+.hrms-employee-table thead th:nth-child(5) { width: 118px; }   /* Department */
+.hrms-employee-table thead th:nth-child(6) { width: 118px; }   /* Joining Date */
 .hrms-employee-table thead th:nth-child(7) { width: 138px; }   /* Status */
 .hrms-employee-table thead th:nth-child(8) { width: 60px; }    /* Chat */
 .hrms-employee-table thead th:nth-child(9) { width: 92px; }    /* Actions */
@@ -450,6 +451,7 @@
 .hrms-employee-sr-heading,
 .hrms-employee-sr-cell {
   text-align: center !important;
+  white-space: nowrap;
 }
 
 .hrms-employee-table tbody td.hrms-employee-sr-cell {
