@@ -201,6 +201,11 @@
   background: #def6f4;
 }
 
+.hrms-employee-kpi--indigo .hrms-employee-kpi-icon {
+  color: #3f4fc4;
+  background: #e8ebff;
+}
+
 /* Filter bar: one clean row of dropdowns with the list/grid toggle on the right.
    NOTE: global.css styles every <label> as a column flex box with bold 12px text,
    so the labels below reset that. */
@@ -316,14 +321,41 @@
   cursor: pointer;
 }
 
-/* Employee table */
+/* ==================================================================
+   Employee table — same visual language as the Sales Entries table
+   (navy header, zebra body, thin light text, column dividers).
+   Tokens mirror the --sp-* tokens in SalesPanel.css.
+   ================================================================== */
 .hrms-employee-table-card {
+  --emp-head-size: 12px;
+  --emp-head-weight: 900;
+  --emp-head-bg: var(--navy, #0b2a5b);
+  --emp-head-color: var(--white, #fff);
+  --emp-head-divider: rgba(255, 255, 255, 0.18);
+  --emp-head-leading: 1.2;
+
+  --emp-cell-size: 12px;
+  --emp-cell-weight: 300;
+  --emp-cell-leading: 1.5;
+
+  --emp-primary-size: 13px;
+  --emp-primary-weight: 400;
+  --emp-primary-meta-size: 11px;
+
+  --emp-cell-pad-y: 11px;
+  --emp-cell-pad-x: 10px;
+
+  --emp-col-border: color-mix(in srgb, var(--line, #dce3f7) 65%, transparent);
+
+  --emp-row-odd: var(--white, #fff);
+  --emp-row-even: color-mix(in srgb, var(--primary, #1647c8) 5%, var(--white, #fff));
+  --emp-row-hover: color-mix(in srgb, var(--primary, #1647c8) 10%, var(--white, #fff));
+
   min-width: 0;
   overflow: visible;
   border: 1px solid var(--line, #dce3f7);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--white, #fff);
-  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
 }
 
 .hrms-employee-table-scroll {
@@ -334,63 +366,96 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 880px;
+  min-width: 1180px;           /* scroll sideways instead of squeezing the contents */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
-  color: var(--navy, #101936);
-  font-size: 12px;
+  background: var(--white, #fff);
+  color: var(--text, #152344);
+  font-size: var(--emp-cell-size);
+  font-weight: var(--emp-cell-weight);
+  line-height: var(--emp-cell-leading);
 }
 
+/* --- Header row: navy fill, white heavy uppercase text ------------ */
 .hrms-employee-table thead th {
-  height: 48px;
-  padding: 10px 11px;
-  border-bottom: 1px solid var(--line, #dce3f7);
-  color: #182447;
-  background: #f1f4ff;
+  height: auto;
+  padding: 13px var(--emp-cell-pad-x);
+  border-bottom: 0;
+  border-right: 1px solid var(--emp-head-divider);
+  color: var(--emp-head-color);
+  background: var(--emp-head-bg);
   text-align: left;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hrms-employee-table thead th:first-child {
-  border-top-left-radius: 11px;
+  vertical-align: middle;
+  font-size: var(--emp-head-size);
+  font-weight: var(--emp-head-weight);
+  line-height: var(--emp-head-leading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: normal;
 }
 
 .hrms-employee-table thead th:last-child {
-  border-top-right-radius: 11px;
+  border-right: 0;
+}
+
+/* --- Body cells: thin, uniform, striped ---------------------------- */
+.hrms-employee-table tbody td,
+.hrms-employee-table tbody td * {
+  font-weight: var(--emp-cell-weight);
 }
 
 .hrms-employee-table tbody td {
-  height: 69px;
-  padding: 9px 11px;
-  border-bottom: 1px solid #e8edf8;
+  height: 64px;
+  padding: var(--emp-cell-pad-y) var(--emp-cell-pad-x);
+  border-bottom: 1px solid var(--line, #dce3f7);
+  border-right: 1px solid var(--emp-col-border);
   vertical-align: middle;
-  line-height: 1.45;
+  text-align: left;
+  color: var(--text, #152344);
+  font-size: var(--emp-cell-size);
+  line-height: var(--emp-cell-leading);
+  background: var(--emp-row-odd);
+  overflow-wrap: anywhere;
 }
 
-.hrms-employee-table thead th:nth-child(1) { width: 17%; }
-.hrms-employee-table thead th:nth-child(2),
-.hrms-employee-table thead th:nth-child(3) { width: 15%; }
-.hrms-employee-table thead th:nth-child(4) { width: 8.5%; }
-.hrms-employee-table thead th:nth-child(5) { width: 10%; }
-.hrms-employee-table thead th:nth-child(6) { width: 9%; }
-.hrms-employee-table thead th:nth-child(7) { width: 10%; }
-.hrms-employee-table thead th:nth-child(8) { width: 9.5%; }
-.hrms-employee-table thead th:nth-child(9) { width: 6%; }
+.hrms-employee-table tbody tr:nth-child(even) td {
+  background: var(--emp-row-even);
+}
 
-.hrms-employee-table thead th:first-child,
-.hrms-employee-table tbody td:first-child {
-  padding-left: 16px;
+.hrms-employee-table tbody tr:hover td {
+  background: var(--emp-row-hover);
+}
+
+.hrms-employee-table tbody td:last-child {
+  border-right: 0;
 }
 
 .hrms-employee-table tbody tr:last-child td {
   border-bottom: 0;
 }
 
-.hrms-employee-table tbody tr:hover {
-  background: #fbfcff;
+/* --- Column sizing (fixed layout; widths add up to the min-width) --- */
+.hrms-employee-table thead th:nth-child(1) { width: 52px; }    /* Sr. No. */
+.hrms-employee-table thead th:nth-child(2) { width: 180px; }   /* Employee */
+.hrms-employee-table thead th:nth-child(3) { width: 320px; }   /* Business Contact */
+.hrms-employee-table thead th:nth-child(4) { width: 125px; }   /* Designation */
+.hrms-employee-table thead th:nth-child(5) { width: 110px; }   /* Department */
+.hrms-employee-table thead th:nth-child(6) { width: 105px; }   /* Joining Date */
+.hrms-employee-table thead th:nth-child(7) { width: 138px; }   /* Status */
+.hrms-employee-table thead th:nth-child(8) { width: 60px; }    /* Chat */
+.hrms-employee-table thead th:nth-child(9) { width: 92px; }    /* Actions */
+
+/* --- Sr. No. — muted, thin ----------------------------------------- */
+.hrms-employee-sr-heading,
+.hrms-employee-sr-cell {
+  text-align: center !important;
+}
+
+.hrms-employee-table tbody td.hrms-employee-sr-cell {
+  color: var(--mute, #66718e);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
 }
 
 .hrms-employee-person {
@@ -427,52 +492,99 @@
   gap: 2px;
 }
 
-.hrms-employee-person strong {
-  color: #152344;
-  font-size: 12px;
-  font-weight: 700;
+.hrms-employee-table .hrms-employee-person strong {
+  color: var(--text, #152344);
+  font-size: var(--emp-primary-size);
+  font-weight: var(--emp-primary-weight);
+  line-height: 1.3;
+  letter-spacing: 0.005em;
   overflow-wrap: anywhere;
 }
 
-.hrms-employee-person small {
-  color: #52658f;
-  font-size: 11px;
+.hrms-employee-table .hrms-employee-person small {
+  color: var(--mute, #66718e);
+  font-size: var(--emp-primary-meta-size);
+  font-weight: 300;
   overflow-wrap: anywhere;
 }
 
+.hrms-employee-table .hrms-employee-avatar {
+  font-weight: 600;
+}
+
+/* Business contact: email first, phone right after it, one line.
+   The email shrinks with an ellipsis; the phone is never cut. */
 .hrms-employee-contact {
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 14px;
 }
 
-.hrms-employee-contact span {
-  display: flex;
-  align-items: flex-start;
+.hrms-employee-table .hrms-employee-contact-item {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  overflow-wrap: anywhere;
+  color: var(--text, #152344);
+  font-weight: 300;
   line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.hrms-employee-contact svg {
+.hrms-employee-contact-email {
+  flex: 1 1 auto;
+}
+
+.hrms-employee-contact-phone {
+  flex: 0 0 auto;
+}
+
+.hrms-employee-contact-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hrms-employee-contact-phone > span {
+  overflow: visible;
+}
+
+.hrms-employee-contact-item svg {
   flex: none;
-  margin-top: 2px;
-  color: #405a9a;
+  color: var(--primary, #1647c8);
+}
+
+.hrms-employee-table .hrms-employee-contact-item:hover {
+  color: var(--primary, #1647c8);
+  text-decoration: underline;
+}
+
+/* Status capsule: same height, min-width, padding and radius for every
+   status; centred in its cell. Only the colour modifiers differ. */
+.hrms-employee-status-heading,
+.hrms-employee-table tbody td.hrms-employee-status-cell {
+  text-align: center !important;
 }
 
 .hrms-employee-status {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 25px;
+  min-width: 100px;
+  min-height: 26px;
   max-width: 100%;
-  border-radius: 18px;
   padding: 4px 10px;
+  border-radius: 13px;
   font-size: 11px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: 1.2;
   text-align: center;
+  white-space: normal;
 }
 
 .hrms-employee-status--active {
@@ -513,7 +625,7 @@
 
 .hrms-employee-actions-cell {
   position: relative;
-  text-align: center;
+  text-align: center !important;
   white-space: nowrap;
 }
 
@@ -534,6 +646,24 @@
 .hrms-employee-icon-button:hover {
   border-color: #aebff2;
   background: #edf2ff;
+}
+
+/* Inside the table the controls follow the Sales table buttons:
+   white, primary outline, 6px radius, filled on hover. */
+.hrms-employee-table .hrms-employee-icon-button {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border: 1px solid var(--primary, #1647c8);
+  border-radius: 6px;
+  color: var(--primary, #1647c8);
+  background: var(--white, #fff);
+}
+
+.hrms-employee-table .hrms-employee-icon-button:hover {
+  border-color: var(--primary, #1647c8);
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
 }
 
 .hrms-employee-menu-wrap {
@@ -580,19 +710,21 @@
   background: #f1f5ff;
 }
 
-.hrms-employee-empty {
-  height: 100px !important;
+.hrms-employee-table tbody td.hrms-employee-empty {
+  height: 100px;
   color: var(--mute, #66718e);
+  font-weight: 300;
   text-align: center;
 }
 
-/* Address and chat columns */
+/* Chat column */
 .hrms-employee-chat-heading,
 .hrms-employee-chat-cell {
   text-align: center !important;
 }
 
-.hrms-employee-icon-button.is-active {
+.hrms-employee-icon-button.is-active,
+.hrms-employee-table .hrms-employee-icon-button.is-active {
   border-color: var(--primary, #1647c8);
   color: #fff;
   background: var(--primary, #1647c8);

@@ -75,6 +75,13 @@ const ICON_PATHS = {
       <path d="M5 16c.8-1.5 1.8-2 3-2s2.2.5 3 2M14 10h5M14 14h5" />
     </>
   ),
+  userPlus: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M19 8v6M22 11h-6" />
+    </>
+  ),
   fileSearch: (
     <>
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h7" />
@@ -205,6 +212,10 @@ function isOnLeave(employee) {
   return isOneOf(employee.status, ['leave', 'on leave', 'leave of absence'])
 }
 
+function isOnboarding(employee) {
+  return cleanLabel(employee.status).includes('onboard')
+}
+
 function isPending(value) {
   return isOneOf(value, ['pending', 'not submitted'])
 }
@@ -277,12 +288,28 @@ function KpiCard({ item }) {
   )
 }
 
-function ContactCell({ email, phone }) {
+/**
+ * Official (business) contact only. Personal email / phone are intentionally
+ * NOT rendered in the list; they live behind the eye button (EmployeeDetails).
+ * Email first, phone right after it, on a single line. Long emails are
+ * truncated with an ellipsis and the full address stays in the tooltip.
+ */
+function BusinessContact({ email, phone }) {
   if (!email && !phone) return DASH
   return (
     <div className="hrms-employee-contact">
-      {email ? <span><Icon name="mail" size={14} />{email}</span> : null}
-      {phone ? <span><Icon name="phone" size={14} />{phone}</span> : null}
+      {email ? (
+        <a className="hrms-employee-contact-item hrms-employee-contact-email" href={`mailto:${email}`} title={email}>
+          <Icon name="mail" size={14} />
+          <span>{email}</span>
+        </a>
+      ) : null}
+      {phone ? (
+        <a className="hrms-employee-contact-item hrms-employee-contact-phone" href={`tel:${phone}`} title={phone}>
+          <Icon name="phone" size={14} />
+          <span>{phone}</span>
+        </a>
+      ) : null}
     </div>
   )
 }
@@ -510,6 +537,7 @@ export default function Employees({
       termination: employees.filter(employee =>
         isOneOf(employee.status, ['terminated', 'termination'])
       ).length,
+      onboarding: employees.filter(isOnboarding).length,
       kycPending: employees.filter(employee => isPending(employee.kycStatus)).length,
       pccPending: employees.filter(employee => isPending(employee.pccStatus)).length,
     }
@@ -554,6 +582,7 @@ export default function Employees({
     { label: 'Termination', value: stats.termination, icon: 'userX', tone: 'red' },
     { label: 'KYC Pending', value: stats.kycPending, icon: 'idCard', tone: 'amber' },
     { label: 'PCC Pending', value: stats.pccPending, icon: 'fileSearch', tone: 'teal' },
+    { label: 'Onboarding Employee', value: stats.onboarding, icon: 'userPlus', tone: 'indigo' },
   ]
 
   const departments = useMemo(
@@ -763,20 +792,21 @@ export default function Employees({
             <table className="hrms-employee-table">
               <thead>
                 <tr>
+                  <th className="hrms-employee-sr-heading">Sr. No.</th>
                   <th>Employee</th>
-                  <th>Personal Contact</th>
-                  <th>Contact</th>
-                  <th>Role</th>
+                  <th>Business Contact</th>
+                  <th>Designation</th>
                   <th>Department</th>
                   <th>Joining Date</th>
-                  <th>Status</th>
-                  <th className="hrms-employee-actions-heading">Actions</th>
+                  <th className="hrms-employee-status-heading">Status</th>
                   <th className="hrms-employee-chat-heading">Chat</th>
+                  <th className="hrms-employee-actions-heading">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {pageEmployees.map(employee => (
+                {pageEmployees.map((employee, index) => (
                   <tr key={employee.id}>
+                    <td className="hrms-employee-sr-cell">{pageStart + index + 1}</td>
                     <td>
                       <div className="hrms-employee-person">
                         <Avatar employee={employee} />
@@ -786,15 +816,26 @@ export default function Employees({
                         </span>
                       </div>
                     </td>
-                    <td><ContactCell email={employee.personalEmail} phone={employee.personalPhone} /></td>
-                    <td><ContactCell email={employee.email} phone={employee.phone} /></td>
+                    <td><BusinessContact email={employee.email} phone={employee.phone} /></td>
                     <td>{employee.role || DASH}</td>
                     <td>{employee.department || DASH}</td>
                     <td>{formatDate(employee.joiningDate)}</td>
-                    <td>
+                    <td className="hrms-employee-status-cell">
                       <span className={`hrms-employee-status hrms-employee-status--${statusClass(employee.status)}`}>
                         {employee.status}
                       </span>
+                    </td>
+                    <td className="hrms-employee-chat-cell">
+                      <button
+                        className={`hrms-employee-icon-button${chatEmployee?.id === employee.id ? ' is-active' : ''}`}
+                        type="button"
+                        onClick={() => openChat(employee)}
+                        aria-label={`Chat with ${employee.name}`}
+                        aria-pressed={chatEmployee?.id === employee.id}
+                        title="Chat"
+                      >
+                        <Icon name="chat" size={16} />
+                      </button>
                     </td>
                     <td className="hrms-employee-actions-cell">
                       <button
@@ -802,9 +843,9 @@ export default function Employees({
                         type="button"
                         onClick={() => setActiveEmployee(employee)}
                         aria-label={`View ${employee.name}`}
-                        title="View employee"
+                        title="View employee (includes personal contact)"
                       >
-                        <Icon name="eye" size={18} />
+                        <Icon name="eye" size={16} />
                       </button>
                       <div className="hrms-employee-menu-wrap">
                         <button
@@ -814,7 +855,7 @@ export default function Employees({
                           aria-label={`More actions for ${employee.name}`}
                           aria-expanded={openMenuId === employee.id}
                         >
-                          <Icon name="more" size={18} />
+                          <Icon name="more" size={16} />
                         </button>
                         {openMenuId === employee.id && (
                           <div className="hrms-employee-row-menu">
@@ -830,18 +871,6 @@ export default function Employees({
                           </div>
                         )}
                       </div>
-                    </td>
-                    <td className="hrms-employee-chat-cell">
-                      <button
-                        className={`hrms-employee-icon-button${chatEmployee?.id === employee.id ? ' is-active' : ''}`}
-                        type="button"
-                        onClick={() => openChat(employee)}
-                        aria-label={`Chat with ${employee.name}`}
-                        aria-pressed={chatEmployee?.id === employee.id}
-                        title="Chat"
-                      >
-                        <Icon name="chat" size={18} />
-                      </button>
                     </td>
                   </tr>
                 ))}
