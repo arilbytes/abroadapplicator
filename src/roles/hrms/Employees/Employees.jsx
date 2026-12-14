@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './Employees.css'
 import {
   EMPLOYEE_STATUS as DEFAULT_EMPLOYEES,
@@ -116,6 +116,13 @@ const ICON_PATHS = {
       <circle cx="19" cy="12" r="1" />
     </>
   ),
+  chat: <path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z" />,
+  send: (
+    <>
+      <path d="m22 2-7 20-4-9-9-4z" />
+      <path d="M22 2 11 13" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   chevron: <path d="m9 18 6-6-6-6" />,
   mail: (
@@ -160,6 +167,9 @@ function normaliseEmployee(employee, index) {
     reportingTo: employee.reportingTo || employee.reportingManager || employee.manager || '',
     email: employee.email || employee.workEmail || '',
     phone: employee.phone || employee.mobile || employee.contactNumber || '',
+    personalEmail: employee.personalEmail || employee.privateEmail || '',
+    personalPhone: employee.personalPhone || employee.personalMobile || employee.alternatePhone || '',
+    address: employee.address || employee.currentAddress || '',
     joiningDate: employee.joiningDate || employee.joinedAt || '',
     status: employee.status || employee.employmentStatus || 'Active',
     updated: employee.updated || employee.updatedAt || '',
@@ -267,6 +277,100 @@ function KpiCard({ item }) {
   )
 }
 
+function ContactCell({ email, phone }) {
+  if (!email && !phone) return DASH
+  return (
+    <div className="hrms-employee-contact">
+      {email ? <span><Icon name="mail" size={14} />{email}</span> : null}
+      {phone ? <span><Icon name="phone" size={14} />{phone}</span> : null}
+    </div>
+  )
+}
+
+/**
+ * Small floating chat window. It is fixed to the bottom-right corner and has no
+ * backdrop, so the page behind it stays visible and usable while it is open.
+ */
+function ChatBox({ employee, messages, onSend, onClose }) {
+  const [draft, setDraft] = useState('')
+  const listRef = useRef(null)
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (list) list.scrollTop = list.scrollHeight
+  }, [messages.length, employee.id])
+
+  useEffect(() => {
+    inputRef.current?.focus()
+    setDraft('')
+  }, [employee.id])
+
+  useEffect(() => {
+    const onKey = event => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  function submit(event) {
+    event.preventDefault()
+    const text = draft.trim()
+    if (!text) return
+    onSend(employee, text)
+    setDraft('')
+  }
+
+  return (
+    <aside className="hrms-chat" role="dialog" aria-label={`Chat with ${employee.name}`}>
+      <header className="hrms-chat-header">
+        <Avatar employee={employee} />
+        <div className="hrms-chat-title">
+          <strong>{employee.name}</strong>
+          <span>{employee.role || employee.department || employee.id}</span>
+        </div>
+        <button
+          className="hrms-employee-icon-button"
+          type="button"
+          onClick={onClose}
+          aria-label="Close chat"
+        >
+          <Icon name="close" size={16} />
+        </button>
+      </header>
+
+      <div className="hrms-chat-messages" ref={listRef} aria-live="polite">
+        {messages.length ? (
+          messages.map(message => (
+            <div key={message.id} className={`hrms-chat-message hrms-chat-message--${message.from}`}>
+              <p>{message.text}</p>
+              <time>{message.time}</time>
+            </div>
+          ))
+        ) : (
+          <p className="hrms-chat-empty">No messages yet. Start the conversation with {employee.name}.</p>
+        )}
+      </div>
+
+      <form className="hrms-chat-form" onSubmit={submit}>
+        <input
+          ref={inputRef}
+          type="text"
+          value={draft}
+          onChange={event => setDraft(event.target.value)}
+          placeholder="Type a message..."
+          aria-label="Message"
+          maxLength={500}
+        />
+        <button className="hrms-chat-send" type="submit" disabled={!draft.trim()} aria-label="Send message">
+          <Icon name="send" size={17} />
+        </button>
+      </form>
+    </aside>
+  )
+}
+
 function FilterSelect({ label, allLabel, value, options, onChange }) {
   return (
     <label className="hrms-employee-select-wrap">
@@ -288,8 +392,11 @@ function EmployeeDetails({ employee, onClose }) {
     ['Department', employee.department],
     ['Office', employee.office],
     ['Reporting To', employee.reportingTo],
-    ['Email', employee.email],
-    ['Phone', employee.phone],
+    ['Work Email', employee.email],
+    ['Work Phone', employee.phone],
+    ['Personal Email', employee.personalEmail],
+    ['Personal Phone', employee.personalPhone],
+    ['Address', employee.address],
     ['Joining Date', formatDate(employee.joiningDate)],
     ['Current Status', employee.status],
     ['KYC Status', employee.kycStatus],
@@ -344,11 +451,13 @@ function EmployeeDetails({ employee, onClose }) {
  * Optional callbacks:
  * - onAddEmployee(): open the application's existing employee creation flow.
  * - onEditEmployee(employee): open the application's existing edit flow.
+ * - onSendMessage(employee, text): called when a chat message is sent (connect to your backend).
  */
 export default function Employees({
   employees: employeeRecords,
   onAddEmployee,
   onEditEmployee,
+  onSendMessage,
 }) {
   const [filters, setFilters] = useState({
     department: 'All Departments',
@@ -358,10 +467,11 @@ export default function Employees({
   })
   const [viewMode, setViewMode] = useState('list')
   const [currentPage, setCurrentPage] = useState(1)
-  const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [activeEmployee, setActiveEmployee] = useState(null)
   const [openMenuId, setOpenMenuId] = useState(null)
   const [notice, setNotice] = useState('')
+  const [chatEmployee, setChatEmployee] = useState(null)
+  const [chats, setChats] = useState({})
 
   const sourceRecords = Array.isArray(employeeRecords)
     ? employeeRecords
@@ -499,34 +609,28 @@ export default function Employees({
   const pageEmployees = filteredEmployees.slice(pageStart, pageStart + PAGE_SIZE)
   const firstVisible = filteredEmployees.length ? pageStart + 1 : 0
   const lastVisible = Math.min(pageStart + PAGE_SIZE, filteredEmployees.length)
-  const allPageSelected =
-    pageEmployees.length > 0 &&
-    pageEmployees.every(employee => selectedIds.has(employee.id))
-
   function updateFilter(key, value) {
     setFilters(previous => ({ ...previous, [key]: value }))
     setCurrentPage(1)
   }
 
-  function toggleEmployee(id) {
-    setSelectedIds(previous => {
-      const next = new Set(previous)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+  function openChat(employee) {
+    setOpenMenuId(null)
+    setChatEmployee(current => (current?.id === employee.id ? null : employee))
   }
 
-  function toggleCurrentPage() {
-    setSelectedIds(previous => {
-      const next = new Set(previous)
-      if (allPageSelected) {
-        pageEmployees.forEach(employee => next.delete(employee.id))
-      } else {
-        pageEmployees.forEach(employee => next.add(employee.id))
-      }
-      return next
-    })
+  function sendMessage(employee, text) {
+    const message = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      from: 'me',
+      text,
+      time: new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }),
+    }
+    setChats(previous => ({
+      ...previous,
+      [employee.id]: [...(previous[employee.id] || []), message],
+    }))
+    if (onSendMessage) onSendMessage(employee.raw, text)
   }
 
   function handleAddEmployee() {
@@ -590,7 +694,7 @@ export default function Employees({
         </div>
       </section>
 
-      {/* <section className="hrms-employee-toolbar" aria-label="Employee filters">
+      <section className="hrms-employee-toolbar" aria-label="Employee filters">
         <div className="hrms-employee-select-filters">
           <FilterSelect
             label="Filter by department"
@@ -659,36 +763,20 @@ export default function Employees({
             <table className="hrms-employee-table">
               <thead>
                 <tr>
-                  <th className="hrms-employee-checkbox-cell">
-                    <input
-                      type="checkbox"
-                      checked={allPageSelected}
-                      onChange={toggleCurrentPage}
-                      aria-label="Select all employees on this page"
-                    />
-                  </th>
                   <th>Employee</th>
+                  <th>Personal Contact</th>
+                  <th>Contact</th>
                   <th>Role</th>
                   <th>Department</th>
-                  <th>Office</th>
-                  <th>Reporting To</th>
-                  <th>Contact</th>
                   <th>Joining Date</th>
                   <th>Status</th>
                   <th className="hrms-employee-actions-heading">Actions</th>
+                  <th className="hrms-employee-chat-heading">Chat</th>
                 </tr>
               </thead>
               <tbody>
                 {pageEmployees.map(employee => (
                   <tr key={employee.id}>
-                    <td className="hrms-employee-checkbox-cell">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.has(employee.id)}
-                        onChange={() => toggleEmployee(employee.id)}
-                        aria-label={`Select ${employee.name}`}
-                      />
-                    </td>
                     <td>
                       <div className="hrms-employee-person">
                         <Avatar employee={employee} />
@@ -698,21 +786,10 @@ export default function Employees({
                         </span>
                       </div>
                     </td>
+                    <td><ContactCell email={employee.personalEmail} phone={employee.personalPhone} /></td>
+                    <td><ContactCell email={employee.email} phone={employee.phone} /></td>
                     <td>{employee.role || DASH}</td>
                     <td>{employee.department || DASH}</td>
-                    <td>{employee.office || DASH}</td>
-                    <td>{employee.reportingTo || DASH}</td>
-                    <td>
-                      <div className="hrms-employee-contact">
-                        {employee.email ? (
-                          <span><Icon name="mail" size={14} />{employee.email}</span>
-                        ) : null}
-                        {employee.phone ? (
-                          <span><Icon name="phone" size={14} />{employee.phone}</span>
-                        ) : null}
-                        {!employee.email && !employee.phone ? DASH : null}
-                      </div>
-                    </td>
                     <td>{formatDate(employee.joiningDate)}</td>
                     <td>
                       <span className={`hrms-employee-status hrms-employee-status--${statusClass(employee.status)}`}>
@@ -754,11 +831,23 @@ export default function Employees({
                         )}
                       </div>
                     </td>
+                    <td className="hrms-employee-chat-cell">
+                      <button
+                        className={`hrms-employee-icon-button${chatEmployee?.id === employee.id ? ' is-active' : ''}`}
+                        type="button"
+                        onClick={() => openChat(employee)}
+                        aria-label={`Chat with ${employee.name}`}
+                        aria-pressed={chatEmployee?.id === employee.id}
+                        title="Chat"
+                      >
+                        <Icon name="chat" size={18} />
+                      </button>
+                    </td>
                   </tr>
                 ))}
                 {pageEmployees.length === 0 && (
                   <tr>
-                    <td colSpan="10" className="hrms-employee-empty">
+                    <td colSpan="9" className="hrms-employee-empty">
                       No employees match the selected filters.
                     </td>
                   </tr>
@@ -802,10 +891,9 @@ export default function Employees({
         </section>
       )}
 
-      <footer className="hrms-employee-pagination">
+      {/* <footer className="hrms-employee-pagination">
         <span className="hrms-employee-pagination-summary">
           Showing {firstVisible}–{lastVisible} of {filteredEmployees.length} employees
-          {selectedIds.size > 0 && ` · ${selectedIds.size} selected`}
         </span>
         <div className="hrms-employee-pagination-controls">
           <button
@@ -852,9 +940,18 @@ export default function Employees({
             aria-label="Go to page number"
           />
         </label>
-      </footer>
+      </footer> */}
 
-      <EmployeeDetails employee={activeEmployee} onClose={() => setActiveEmployee(null)} /> */}
+      {/* <EmployeeDetails employee={activeEmployee} onClose={() => setActiveEmployee(null)} /> */}
+
+      {/* {chatEmployee && (
+        <ChatBox
+          employee={chatEmployee}
+          messages={chats[chatEmployee.id] || []}
+          onSend={sendMessage}
+          onClose={() => setChatEmployee(null)}
+        />
+      )} */}
     </main>
   )
 }

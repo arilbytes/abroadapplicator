@@ -334,7 +334,8 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 1080px;
+  min-width: 880px;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   color: var(--navy, #101936);
@@ -369,6 +370,21 @@
   line-height: 1.45;
 }
 
+.hrms-employee-table thead th:nth-child(1) { width: 17%; }
+.hrms-employee-table thead th:nth-child(2),
+.hrms-employee-table thead th:nth-child(3) { width: 15%; }
+.hrms-employee-table thead th:nth-child(4) { width: 8.5%; }
+.hrms-employee-table thead th:nth-child(5) { width: 10%; }
+.hrms-employee-table thead th:nth-child(6) { width: 9%; }
+.hrms-employee-table thead th:nth-child(7) { width: 10%; }
+.hrms-employee-table thead th:nth-child(8) { width: 9.5%; }
+.hrms-employee-table thead th:nth-child(9) { width: 6%; }
+
+.hrms-employee-table thead th:first-child,
+.hrms-employee-table tbody td:first-child {
+  padding-left: 16px;
+}
+
 .hrms-employee-table tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -377,24 +393,8 @@
   background: #fbfcff;
 }
 
-.hrms-employee-checkbox-cell {
-  width: 42px;
-  padding-left: 17px !important;
-  padding-right: 4px !important;
-  text-align: center !important;
-}
-
-.hrms-employee-checkbox-cell input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--primary, #1647c8);
-  vertical-align: middle;
-  cursor: pointer;
-}
-
 .hrms-employee-person {
-  min-width: 140px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -431,17 +431,17 @@
   color: #152344;
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .hrms-employee-person small {
   color: #52658f;
   font-size: 11px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .hrms-employee-contact {
-  min-width: 135px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -449,13 +449,15 @@
 
 .hrms-employee-contact span {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 .hrms-employee-contact svg {
   flex: none;
+  margin-top: 2px;
   color: #405a9a;
 }
 
@@ -464,13 +466,13 @@
   align-items: center;
   justify-content: center;
   min-height: 25px;
-  max-width: 145px;
+  max-width: 100%;
   border-radius: 18px;
   padding: 4px 10px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .hrms-employee-status--active {
@@ -537,6 +539,13 @@
 .hrms-employee-menu-wrap {
   position: relative;
   display: inline-flex;
+  margin-left: 6px;
+}
+
+.hrms-employee-actions-cell,
+.hrms-employee-chat-cell {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
 }
 
 .hrms-employee-row-menu {
@@ -575,6 +584,199 @@
   height: 100px !important;
   color: var(--mute, #66718e);
   text-align: center;
+}
+
+/* Address and chat columns */
+.hrms-employee-chat-heading,
+.hrms-employee-chat-cell {
+  text-align: center !important;
+}
+
+.hrms-employee-icon-button.is-active {
+  border-color: var(--primary, #1647c8);
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+/* Floating chat window: fixed to the corner, no backdrop, page stays usable behind it */
+.hrms-chat {
+  position: fixed;
+  z-index: 900;
+  right: 24px;
+  bottom: 24px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  height: 440px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(10, 25, 63, .22);
+}
+
+.hrms-chat-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  color: #fff;
+  background: var(--navy, #101936);
+}
+
+.hrms-chat-header .hrms-employee-avatar {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.hrms-chat-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hrms-chat-title strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-title span {
+  overflow: hidden;
+  color: rgba(255, 255, 255, .72);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-header .hrms-employee-icon-button {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border-color: transparent;
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+}
+
+.hrms-chat-header .hrms-employee-icon-button:hover {
+  background: rgba(255, 255, 255, .26);
+}
+
+.hrms-chat-messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f5f7ff;
+}
+
+.hrms-chat-empty {
+  margin: auto;
+  max-width: 220px;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.hrms-chat-message {
+  max-width: 80%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hrms-chat-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hrms-chat-message time {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  text-align: right;
+  opacity: .7;
+}
+
+.hrms-chat-message--me {
+  align-self: flex-end;
+  border-bottom-right-radius: 3px;
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-chat-message--them {
+  align-self: flex-start;
+  border-bottom-left-radius: 3px;
+  border: 1px solid var(--line, #dce3f7);
+  color: var(--navy, #101936);
+  background: #fff;
+}
+
+.hrms-chat-form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #edf0f8;
+  background: #fff;
+}
+
+.hrms-chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  color: var(--navy, #101936);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.hrms-chat-form input:focus {
+  border-color: var(--primary, #1647c8);
+  box-shadow: 0 0 0 3px rgba(22, 71, 200, .08);
+}
+
+.hrms-chat-send {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--primary, #1647c8);
+  cursor: pointer;
+}
+
+.hrms-chat-send:hover:not(:disabled) {
+  filter: brightness(.92);
+}
+
+.hrms-chat-send:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }
 
 /* Grid view */
@@ -839,6 +1041,14 @@
 }
 
 @media (max-width: 600px) {
+  .hrms-chat {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    height: min(70vh, 440px);
+  }
+
   .hrms-employees-page {
     gap: 16px;
   }
