@@ -7,8 +7,8 @@ import {
 
 const EMPTY = {
   levels: [],
-  area: { country: '', state: '', field: '', spec: '', category: DEFAULT_CATEGORY },
-  details: { duration: '', language: '' },
+  destination: { country: '', state: '', field: '', spec: '' },
+  other: { category: DEFAULT_CATEGORY, duration: '', language: '' },
   reqs: [],
 }
 
@@ -72,26 +72,27 @@ function Column({ title, onApply, children }) {
   )
 }
 
-// Three columns inside the search card. "draft" is what is ticked or picked, "applied" is what the funnel button of that column applied.
+// Four columns inside the search card. "draft" is what is ticked or picked, "applied" is what the funnel button of that column applied.
 export default function AdvancedFilters() {
   const [draft, setDraft] = useState(EMPTY)
   const [applied, setApplied] = useState(EMPTY)
   const [quick, setQuick] = useState([])
-  const area = draft.area
-  const details = draft.details
-  const setArea = patch => setDraft(d => ({ ...d, area: { ...d.area, ...patch } }))
-  const setDetails = patch => setDraft(d => ({ ...d, details: { ...d.details, ...patch } }))
+  const dest = draft.destination
+  const other = draft.other
+  const setDest = patch => setDraft(d => ({ ...d, destination: { ...d.destination, ...patch } }))
+  const setOther = patch => setDraft(d => ({ ...d, other: { ...d.other, ...patch } }))
   const apply = (...keys) => setApplied(a => ({ ...a, ...Object.fromEntries(keys.map(k => [k, draft[k]])) }))
   const toggleQuick = key => setQuick(q => (q.includes(key) ? q.filter(k => k !== key) : [...q, key]))
   const clear = () => { setDraft(EMPTY); setApplied(EMPTY); setQuick([]) }
-  const states = STATES_BY_COUNTRY[area.country] || []
-  const specs = FIELDS_OF_STUDY[area.field] || []
-  const a = applied.area
+  const states = STATES_BY_COUNTRY[dest.country] || []
+  const specs = FIELDS_OF_STUDY[dest.field] || []
+  const d = applied.destination
+  const o = applied.other
   const quickLabels = QUICK_FILTERS.filter(q => quick.includes(q.key)).map(q => q.label)
   const chips = [
-    ...applied.levels, a.country, a.state, a.field, a.spec,
-    a.category !== DEFAULT_CATEGORY && a.category,
-    applied.details.duration, applied.details.language, ...applied.reqs,
+    ...applied.levels, d.country, d.state, d.field, d.spec,
+    o.category !== DEFAULT_CATEGORY && o.category,
+    o.duration, o.language, ...applied.reqs,
     ...quickLabels,
   ].filter(Boolean)
 
@@ -101,14 +102,18 @@ export default function AdvancedFilters() {
         <Column title="Program Level" onApply={() => apply('levels')}>
           <Checklist label="Program Level" items={PROGRAM_LEVELS} value={draft.levels} onChange={levels => setDraft(d => ({ ...d, levels }))} />
         </Column>
-        <Column title="Destination & Other Areas" onApply={() => apply('area', 'details')}>
+        <Column title="Destination" onApply={() => apply('destination')}>
           <div className="af-pairs">
-            <Pick label="Country" value={area.country} onChange={country => setArea({ country, state: '' })} options={COUNTRIES} />
-            <Pick label="Province | State" value={area.state} onChange={state => setArea({ state })} options={states} disabled={!states.length} />
-            <Pick label="Field of Study" value={area.field} onChange={field => setArea({ field, spec: '' })} options={Object.keys(FIELDS_OF_STUDY)} />
-            <Pick label="Specialization" value={area.spec} onChange={spec => setArea({ spec })} options={specs} disabled={!specs.length} />
-            <Pick label="Category" value={area.category} onChange={category => setArea({ category })} options={CATEGORIES} noEmpty />
-            <Pick label="Duration of program" value={details.duration} onChange={duration => setDetails({ duration })} options={DURATIONS} />
+            <Pick label="Country" value={dest.country} onChange={country => setDest({ country, state: '' })} options={COUNTRIES} />
+            <Pick label="Province | State" value={dest.state} onChange={state => setDest({ state })} options={states} disabled={!states.length} />
+            <Pick label="Field of Study" value={dest.field} onChange={field => setDest({ field, spec: '' })} options={Object.keys(FIELDS_OF_STUDY)} />
+            <Pick label="Specialization" value={dest.spec} onChange={spec => setDest({ spec })} options={specs} disabled={!specs.length} />
+          </div>
+        </Column>
+        <Column title="Other Areas" onApply={() => apply('other')}>
+          <div className="af-pairs">
+            <Pick label="Category" value={other.category} onChange={category => setOther({ category })} options={CATEGORIES} noEmpty />
+            <Pick label="Duration of program" value={other.duration} onChange={duration => setOther({ duration })} options={DURATIONS} />
           </div>
         </Column>
         <Column title="Requirements" onApply={() => apply('reqs')}>
