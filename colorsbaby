@@ -126,9 +126,16 @@ Here's the sales panel and employee panel jsx and css, your goal is to only work
 <div>
 
 <div>
-You already know how the current project works by roles and their separate views now I'm planning to add pages/content into the different sidebar options for different user view, and this employee page ( attached jsx and css) I think could be reusable so I don't want to make separate pages files for separate users, instead I'm planning to showcase dashboard depending on RBAC constraints, which means some user would see extra contents, have exclusive permissions to perform some actions and some would only see what's necessary to them. Your goal is to make this page reusable and tell me where to place it after analyzing the current architecture of my project and which current files to alter so that users will get to see and perform actions based on predefined RBAC conditions, These are the current conditions I want each user's view to showcase : Founder's view : This Employees page should get modified a little first, the layout for this employee page will stay the same just the content s
+You already know how the current project works by roles and their separate views now I'm planning to add pages/content into the different sidebar options for different user view, and this employee page ( attached jsx and css) I think could be reusable so I don't want to make separate pages files for separate users, instead I'm planning to showcase dashboard depending on RBAC constraints, which means some user would see extra contents, have exclusive permissions to perform some actions and some would only see what's necessary to them. Your goal is to make this page reusable and tell me where to place it after analyzing the current architecture of my project and which current files to alter so that users will get to see and perform actions based on predefined RBAC conditions, These are the current conditions I want each user's view to showcase : Manager's view : They can't add employee so remove the add employee button, only want to show them these kpi cards : Total Staff, Active, On-Leave, Inactive, On PIP, Suspension, Notice Period, On PIP
 <div>
 
 
 <div>
-These alignment changes I want in the employee list table : 1) The Topbar : The texts inside the primary topbar should be centred alligned 
+These alignment changes I want in the employee list table : 1) The Topbar : The texts inside the primary topbar should be centred alligned. 2) Contents in the columns Designation, Deparment and joining date should also be centred alligned. 3) Put a line between email and phone number like other lines in the table but without separation in the topbar column. 4) Adjust the height and width of kpi cards in such a way that on a line 6 cards counts instead of 4 rn which makes it total 2 lines for Kpi 
+
+<div>
+For the manager's view I want to remove few kpi cards and Change "Total Staff" to "Total Team" and the main change is inside the employee entries table for manager's view : Change the column name from "No. of agents handling" to "Agents Handling" and "Enrollments this month" to "Enrollments/Month" for less spacing as they are overlaping on each other, for the performance column content make a button which opens up a pop up modal at the centre of the screen which shows sales panel of that particular employee in that big modal at the centre of the screen, also add the chat column at the just as the hrms's employee panel
+
+<div>
+
+So, I made a copy of my frontend react folder (which was already associated with some git repo let's say this is our original folder) in my local device to test some changes in the frontend now I'm happy with the changes now I want to to merge those changes in my original folder

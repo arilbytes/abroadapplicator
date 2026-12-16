@@ -123,7 +123,21 @@ const ICON_PATHS = {
       <circle cx="19" cy="12" r="1" />
     </>
   ),
-  chat: <path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z" />,
+//   chat: (
+//   <>
+//     <rect width="16" height="13" x="6" y="4" rx="2" />
+//     <path d="m22 7-7.1 3.78c-.57.3-1.23.3-1.8 0L6 7" />
+//     <path d="M2 8v11c0 1.1.9 2 2 2h14" />
+//   </>
+// ),
+chat: (
+  <>
+    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    <path d="M8 12h.01" />
+    <path d="M12 12h.01" />
+    <path d="M16 12h.01" />
+  </>
+),
   send: (
     <>
       <path d="m22 2-7 20-4-9-9-4z" />
@@ -816,7 +830,9 @@ export default function Employees({
                         </span>
                       </div>
                     </td>
-                    <td><BusinessContact email={employee.email} phone={employee.phone} /></td>
+                    <td className={`hrms-employee-contact-cell${employee.email && employee.phone ? ' hrms-employee-contact-cell--split' : ''}`}>
+                      <BusinessContact email={employee.email} phone={employee.phone} />
+                    </td>
                     <td>{employee.role || DASH}</td>
                     <td>{employee.department || DASH}</td>
                     <td>{formatDate(employee.joiningDate)}</td>

@@ -82,24 +82,25 @@
 }
 
 .hrms-employee-kpi-section {
-  display: flex;
-  flex-direction: column;
+  --emp-kpi-columns: 6;          /* cards per line */
+  display: grid;
+  grid-template-columns: repeat(var(--emp-kpi-columns), minmax(0, 1fr));
   gap: 14px;
 }
 
+/* The primary and secondary groups are merged into the section grid above,
+   so all 12 cards flow 6 per line (2 lines) in their original order. */
 .hrms-employee-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  display: contents;
 }
 
 .hrms-employee-kpi {
   min-width: 0;
-  min-height: 98px;
+  min-height: 84px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 15px 16px;
+  gap: 10px;
+  padding: 12px;
   border: 1px solid var(--line, #dce3f7);
   border-radius: 12px;
   background: var(--white, #fff);
@@ -107,9 +108,9 @@
 }
 
 .hrms-employee-kpi-icon {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -125,7 +126,7 @@
 
 .hrms-employee-kpi-label {
   color: #28375f;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.25;
   font-weight: 500;
 }
@@ -140,7 +141,7 @@
 
 .hrms-employee-kpi-value-row strong {
   color: var(--navy, #101936);
-  font-size: 27px;
+  font-size: 22px;
   line-height: 1;
   font-weight: 750;
   letter-spacing: -.025em;
@@ -346,6 +347,8 @@
   --emp-cell-pad-y: 11px;
   --emp-cell-pad-x: 10px;
 
+  --emp-phone-col: 132px;       /* width of the phone half of Business Contact */
+
   --emp-col-border: color-mix(in srgb, var(--line, #dce3f7) 65%, transparent);
 
   --emp-row-odd: var(--white, #fff);
@@ -367,7 +370,7 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 1183px;           /* scroll sideways instead of squeezing the contents */
+  min-width: 1203px;           /* scroll sideways instead of squeezing the contents */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -386,7 +389,7 @@
   border-right: 1px solid var(--emp-head-divider);
   color: var(--emp-head-color);
   background: var(--emp-head-bg);
-  text-align: left;
+  text-align: center;
   vertical-align: middle;
   font-size: var(--emp-head-size);
   font-weight: var(--emp-head-weight);
@@ -436,10 +439,17 @@
   border-bottom: 0;
 }
 
+/* --- Centred body columns: Designation, Department, Joining Date ----- */
+.hrms-employee-table tbody td:nth-child(4),
+.hrms-employee-table tbody td:nth-child(5),
+.hrms-employee-table tbody td:nth-child(6) {
+  text-align: center;
+}
+
 /* --- Column sizing (fixed layout; widths add up to the min-width) --- */
 .hrms-employee-table thead th:nth-child(1) { width: 72px; }    /* Sr. No. */
 .hrms-employee-table thead th:nth-child(2) { width: 180px; }   /* Employee */
-.hrms-employee-table thead th:nth-child(3) { width: 280px; }   /* Business Contact */
+.hrms-employee-table thead th:nth-child(3) { width: 300px; }   /* Business Contact */
 .hrms-employee-table thead th:nth-child(4) { width: 125px; }   /* Designation */
 .hrms-employee-table thead th:nth-child(5) { width: 118px; }   /* Department */
 .hrms-employee-table thead th:nth-child(6) { width: 118px; }   /* Joining Date */
@@ -512,6 +522,37 @@
 
 .hrms-employee-table .hrms-employee-avatar {
   font-weight: 600;
+}
+
+/* Divider between email and phone: same colour as the other column lines,
+   full cell height, body rows only (the header cell is not split). */
+.hrms-employee-table tbody td.hrms-employee-contact-cell {
+  position: relative;
+}
+
+.hrms-employee-contact-cell--split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--emp-cell-pad-x) + var(--emp-phone-col));
+  width: 1px;
+  background: var(--emp-col-border);
+  pointer-events: none;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--emp-phone-col);
+  gap: 0;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact-email {
+  padding-right: 10px;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact-phone {
+  padding-left: 10px;
 }
 
 /* Business contact: email first, phone right after it, one line.
@@ -1148,21 +1189,17 @@
     gap: 8px;
   }
 
-  .hrms-employee-kpi {
-    padding: 13px;
-    gap: 11px;
-  }
+}
 
-  .hrms-employee-kpi-icon {
-    width: 50px;
-    height: 50px;
-    flex-basis: 50px;
+@media (max-width: 1100px) {
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 3;
   }
 }
 
 @media (max-width: 900px) {
-  .hrms-employee-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 2;
   }
 
   .hrms-employee-select-filters {
@@ -1201,8 +1238,8 @@
     font-size: 13px;
   }
 
-  .hrms-employee-kpi-grid {
-    grid-template-columns: 1fr;
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 1;
     gap: 9px;
   }
 

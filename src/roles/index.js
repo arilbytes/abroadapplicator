@@ -18,7 +18,7 @@ import EmployeeDashboard from './employee/EmployeeDashboard'
 import HRMSDashboard from './hrms/HRMSDashboard'
 
 import MyAttendance from './hrms/MyAttendance/MyAttendance'
-import Employees from './hrms/Employees/Employees'
+import Employees from '../pages/Employees/Employees'
 
 const ROLES = {
   admin: {
@@ -32,6 +32,9 @@ const ROLES = {
   manager: {
     ...manager,
     Dashboard: ManagerDashboard,
+    pages: {
+      Team: Employees, // Manager's "Team" sidebar option opens the shared Employees page
+    },
   },
 
   agent: {

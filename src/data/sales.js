@@ -1,5 +1,8 @@
 // Placeholder data for the Sales panel. Replace these arrays with API responses later.
 // Keep stable IDs: they can map directly to database primary keys when Prisma is added.
+// Local YYYY-MM-DD for mock call dates, so "Calls today" is non-zero in demos. Remove when real data arrives.
+const TODAY = new Date().toLocaleDateString('en-CA')
+
 export const SALES = {
   b2b: {
     kpis: { calls: '84', followUp: '36', pending: '19', potential: '142', interested: '86', notInterested: '57', shared: '63' },
@@ -58,6 +61,7 @@ export const SALES_ENTRIES = {
   b2b: [
     {
       id: 'B2B-001',
+      ownerId: 'EMP-1042', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Interested',
       companyName: 'Global Path Education',
       concernPerson: 'Rahul Sharma',
@@ -68,13 +72,14 @@ export const SALES_ENTRIES = {
       country: 'India',
       createdAt: '2026-12-10',
       calls: [
-        { id: 'B2B-001-C1', callNumber: 1, comments: 'Interested in partnership. Asked for the company profile.', status: 'Completed', date: '2026-12-10', recordingUrl: '' },
+        { id: 'B2B-001-C1', callNumber: 1, comments: 'Interested in partnership. Asked for the company profile.', status: 'Completed', date: TODAY, recordingUrl: '' },
         { id: 'B2B-001-C2', callNumber: 2, comments: 'Follow-up required next week.', status: 'Pending', date: null, recordingUrl: '' },
       ],
       escalation: { status: 'Not escalated', assignedManagerId: null },
     },
     {
       id: 'B2B-002',
+      ownerId: 'EMP-1042', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Onboarding',
       companyName: 'Himal Study Abroad',
       concernPerson: 'Priya Mehta',
@@ -91,6 +96,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2B-003',
+      ownerId: 'EMP-1051', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Follow-up',
       companyName: 'Al Noor Consultants',
       concernPerson: 'Ahmed Khan',
@@ -110,6 +116,7 @@ export const SALES_ENTRIES = {
   b2c: [
     {
       id: 'B2C-001',
+      ownerId: 'EMP-1042', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Follow-up',
       studentName: 'Riya Sharma',
       inquiry: 'MBBS in Italy',
@@ -120,13 +127,14 @@ export const SALES_ENTRIES = {
       country: 'India',
       createdAt: '2026-12-10',
       calls: [
-        { id: 'B2C-001-C1', callNumber: 1, comments: 'Interested in IMAT preparation and counselling.', status: 'Completed', date: '2026-12-10', recordingUrl: '' },
+        { id: 'B2C-001-C1', callNumber: 1, comments: 'Interested in IMAT preparation and counselling.', status: 'Completed', date: TODAY, recordingUrl: '' },
         { id: 'B2C-001-C2', callNumber: 2, comments: 'Requested a callback with fee details.', status: 'Pending', date: null, recordingUrl: '' },
       ],
       escalation: { status: 'Not escalated', assignedManagerId: null },
     },
     {
       id: 'B2C-002',
+      ownerId: 'EMP-1051', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Pending',
       studentName: 'Arjun Verma',
       inquiry: 'Study abroad consultation',
@@ -143,6 +151,7 @@ export const SALES_ENTRIES = {
     },
     {
       id: 'B2C-003',
+      ownerId: 'EMP-1064', // employee (EMP id) who owns this lead. Becomes a foreign key.
       status: 'Interested',
       studentName: 'Sana Khan',
       inquiry: 'MBBS admission in Georgia',

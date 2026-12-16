@@ -4,11 +4,11 @@ import { Sidebar, Topbar, QrCard } from '../../components'
 import ListPage from '../../pages/ListPage/ListPage'
 import UniProgSearch from '../../pages/UniProgSearch/UniProgSearch'
 import MyAttendance from '../../roles/hrms/MyAttendance/MyAttendance'
-import Employees from '../../roles/hrms/Employees/Employees'
+import Employees from '../../pages/Employees/Employees'
 import SalesPanel from '../../pages/SalesPanel/SalesPanel'
 import ROLES from '../../roles'
 
-const SHARED_PAGES = { 'UniProg Search Engine': UniProgSearch, Sales: SalesPanel, HRMS: MyAttendance } // sidebar pages available to every role
+const SHARED_PAGES = { 'UniProg Search Engine': UniProgSearch, Sales: SalesPanel, HRMS: MyAttendance, Employees }
 const HIDE_ACTIONS = ['hrms'] // roles with no Export / Flywire / Add buttons in the page header
 
 export default function DashboardLayout({ role, setRole, onLogout }) {
@@ -17,10 +17,7 @@ export default function DashboardLayout({ role, setRole, onLogout }) {
   const [open, setOpen] = useState(false)
 
   const label = nav[page]
-  const Page =
-    pages?.[label] ||
-    SHARED_PAGES[label] ||
-    (role === 'hrms' && label === 'Employees' ? Employees : undefined) // direct fallback for the HRMS Employees page
+  const Page = pages?.[label] || SHARED_PAGES[label]
 
   const hideHeader = Page === UniProgSearch || Page === Employees // these pages have their own heading
 
@@ -46,7 +43,7 @@ export default function DashboardLayout({ role, setRole, onLogout }) {
               )}
             </div>
           )}
-          {page === 0 ? <Dashboard /> : Page ? <Page /> : <ListPage name={nav[page]} />}
+          {page === 0 ? <Dashboard /> : Page ? <Page role={role} /> : <ListPage name={nav[page]} />}
         </main>
       </div>
     </div>

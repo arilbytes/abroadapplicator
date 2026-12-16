@@ -1,0 +1,1380 @@
+/* Employee directory page.
+   Styles are scoped to .hrms-employees-page to avoid changing other HRMS screens. */
+
+.hrms-employees-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  color: var(--navy, #101936);
+}
+
+.hrms-employees-page *,
+.hrms-employees-page *::before,
+.hrms-employees-page *::after {
+  box-sizing: border-box;
+}
+
+.hrms-employees-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.hrms-employees-heading h1 {
+  margin: 0 0 5px;
+  color: var(--navy, #101936);
+  font-size: clamp(25px, 2.2vw, 34px);
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.hrms-employees-heading p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.hrms-employee-button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.hrms-employee-button:active {
+  transform: translateY(1px);
+}
+
+.hrms-employee-button--primary {
+  flex: none;
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
+  border-color: var(--primary, #1647c8);
+}
+
+.hrms-employee-button--primary:hover {
+  filter: brightness(.94);
+}
+
+.hrms-employee-button--secondary {
+  color: var(--primary, #1647c8);
+  background: #fff;
+  border-color: var(--line, #dce3f7);
+}
+
+.hrms-employee-button--secondary:hover {
+  background: #f5f7ff;
+  border-color: var(--primary, #1647c8);
+}
+
+.hrms-employee-kpi-section {
+  --emp-kpi-columns: var(--emp-kpi-desktop, 6);          /* cards per line */
+  display: grid;
+  grid-template-columns: repeat(var(--emp-kpi-columns), minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* The primary and secondary groups are merged into the section grid above,
+   so all 12 cards flow 6 per line (2 lines) in their original order. */
+.hrms-employee-kpi-grid {
+  display: contents;
+}
+
+.hrms-employee-kpi {
+  min-width: 0;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: var(--white, #fff);
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-employee-kpi-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.hrms-employee-kpi-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hrms-employee-kpi-label {
+  color: #28375f;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.hrms-employee-kpi-value-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.hrms-employee-kpi-value-row strong {
+  color: var(--navy, #101936);
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrms-employee-kpi-percentage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(20, 145, 77, .11);
+  color: #08783b;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hrms-employee-kpi-note {
+  color: var(--mute, #66718e);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.hrms-employee-kpi--blue .hrms-employee-kpi-icon {
+  color: #1748c8;
+  background: #e5edff;
+}
+
+.hrms-employee-kpi--green .hrms-employee-kpi-icon {
+  color: #07874b;
+  background: #dff5e9;
+}
+
+.hrms-employee-kpi--orange .hrms-employee-kpi-icon {
+  color: #e9820a;
+  background: #fff0d9;
+}
+
+.hrms-employee-kpi--red .hrms-employee-kpi-icon {
+  color: #d51e3d;
+  background: #ffe4e9;
+}
+
+.hrms-employee-kpi--purple .hrms-employee-kpi-icon {
+  color: #7552bd;
+  background: #eee8ff;
+}
+
+.hrms-employee-kpi--amber .hrms-employee-kpi-icon {
+  color: #b77908;
+  background: #fff2d6;
+}
+
+.hrms-employee-kpi--teal .hrms-employee-kpi-icon {
+  color: #078b91;
+  background: #def6f4;
+}
+
+.hrms-employee-kpi--indigo .hrms-employee-kpi-icon {
+  color: #3f4fc4;
+  background: #e8ebff;
+}
+
+/* Filter bar: one clean row of dropdowns with the list/grid toggle on the right.
+   NOTE: global.css styles every <label> as a column flex box with bold 12px text,
+   so the labels below reset that. */
+.hrms-employee-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hrms-employee-select-filters {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hrms-employee-select-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+  gap: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.hrms-employee-select-wrap select {
+  width: 100%;
+  min-height: 42px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  padding: 0 31px 0 12px;
+  color: var(--navy, #101936);
+  background: var(--white, #fff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.hrms-employee-select-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.7px solid #33436d;
+  border-bottom: 1.7px solid #33436d;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.hrms-employee-select-wrap select:focus,
+.hrms-employee-go-to input:focus {
+  border-color: var(--primary, #1647c8);
+  box-shadow: 0 0 0 3px rgba(22, 71, 200, .08);
+}
+
+.hrms-employee-view-toggle {
+  flex: none;
+  display: flex;
+  gap: 7px;
+  padding: 3px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.hrms-employee-view-toggle button {
+  width: 37px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #63749d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hrms-employee-view-toggle button.is-active {
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border: 1px solid #cbd9ff;
+  border-radius: 8px;
+  color: #23478f;
+  background: #f2f6ff;
+  font-size: 12px;
+}
+
+.hrms-employee-notice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ==================================================================
+   Employee table — same visual language as the Sales Entries table
+   (navy header, zebra body, thin light text, column dividers).
+   Tokens mirror the --sp-* tokens in SalesPanel.css.
+   ================================================================== */
+.hrms-employee-table-card {
+  --emp-head-size: 12px;
+  --emp-head-weight: 900;
+  --emp-head-bg: var(--navy, #0b2a5b);
+  --emp-head-color: var(--white, #fff);
+  --emp-head-divider: rgba(255, 255, 255, 0.18);
+  --emp-head-leading: 1.2;
+  --emp-head-pad-y: 13px;      /* header height = this x2 + one 12px/1.2 text line (same as Sales .sp-entries-table th) */
+
+  --emp-cell-size: 12px;
+  --emp-cell-weight: 300;
+  --emp-cell-leading: 1.5;
+
+  --emp-primary-size: 13px;
+  --emp-primary-weight: 400;
+  --emp-primary-meta-size: 11px;
+
+  --emp-cell-pad-y: 11px;
+  --emp-cell-pad-x: 10px;
+
+  --emp-phone-col: 132px;       /* width of the phone half of Business Contact */
+
+  --emp-col-border: color-mix(in srgb, var(--line, #dce3f7) 65%, transparent);
+
+  --emp-row-odd: var(--white, #fff);
+  --emp-row-even: color-mix(in srgb, var(--primary, #1647c8) 5%, var(--white, #fff));
+  --emp-row-hover: color-mix(in srgb, var(--primary, #1647c8) 10%, var(--white, #fff));
+
+  min-width: 0;
+  overflow: visible;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  background: var(--white, #fff);
+}
+
+.hrms-employee-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.hrms-employee-table {
+  width: 100%;
+  min-width: 1203px;           /* scroll sideways instead of squeezing the contents */
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--white, #fff);
+  color: var(--text, #152344);
+  font-size: var(--emp-cell-size);
+  font-weight: var(--emp-cell-weight);
+  line-height: var(--emp-cell-leading);
+}
+
+/* --- Header row: navy fill, white heavy uppercase text ------------ */
+.hrms-employee-table thead th {
+  height: auto;
+  padding: var(--emp-head-pad-y) var(--emp-cell-pad-x);
+  border-bottom: 0;
+  border-right: 1px solid var(--emp-head-divider);
+  color: var(--emp-head-color);
+  background: var(--emp-head-bg);
+  text-align: center;
+  vertical-align: middle;
+  font-size: var(--emp-head-size);
+  font-weight: var(--emp-head-weight);
+  line-height: var(--emp-head-leading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: normal;         /* headers wrap only when a column is narrow */
+}
+
+.hrms-employee-table thead th:last-child {
+  border-right: 0;
+}
+
+/* --- Body cells: thin, uniform, striped ---------------------------- */
+.hrms-employee-table tbody td,
+.hrms-employee-table tbody td * {
+  font-weight: var(--emp-cell-weight);
+}
+
+.hrms-employee-table tbody td {
+  height: 64px;
+  padding: var(--emp-cell-pad-y) var(--emp-cell-pad-x);
+  border-bottom: 1px solid var(--line, #dce3f7);
+  border-right: 1px solid var(--emp-col-border);
+  vertical-align: middle;
+  text-align: left;
+  color: var(--text, #152344);
+  font-size: var(--emp-cell-size);
+  line-height: var(--emp-cell-leading);
+  background: var(--emp-row-odd);
+  overflow-wrap: anywhere;
+}
+
+.hrms-employee-table tbody tr:nth-child(even) td {
+  background: var(--emp-row-even);
+}
+
+.hrms-employee-table tbody tr:hover td {
+  background: var(--emp-row-hover);
+}
+
+.hrms-employee-table tbody td:last-child {
+  border-right: 0;
+}
+
+.hrms-employee-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* --- Centred body columns (set per column from the registry) --- */
+.hrms-employee-table tbody td.col-center {
+  text-align: center;
+}
+
+/* Column widths are set inline from the column registry in Employees.jsx. */
+
+/* --- Sr. No. — muted, thin ----------------------------------------- */
+.hrms-employee-sr-heading,
+.hrms-employee-sr-cell {
+  text-align: center !important;
+  white-space: nowrap;
+}
+
+.hrms-employee-table tbody td.hrms-employee-sr-cell {
+  color: var(--mute, #66718e);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+}
+
+.hrms-employee-person {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hrms-employee-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+  color: #1748a5;
+  background: #e6edff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.hrms-employee-avatar--initials {
+  border: 1px solid #d7e2ff;
+}
+
+.hrms-employee-person > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hrms-employee-table .hrms-employee-person strong {
+  color: var(--text, #152344);
+  font-size: var(--emp-primary-size);
+  font-weight: var(--emp-primary-weight);
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  overflow-wrap: anywhere;
+}
+
+.hrms-employee-table .hrms-employee-person small {
+  color: var(--mute, #66718e);
+  font-size: var(--emp-primary-meta-size);
+  font-weight: 300;
+  overflow-wrap: anywhere;
+}
+
+.hrms-employee-table .hrms-employee-avatar {
+  font-weight: 600;
+}
+
+/* Divider between email and phone: same colour as the other column lines,
+   full cell height, body rows only (the header cell is not split). */
+.hrms-employee-table tbody td.hrms-employee-contact-cell {
+  position: relative;
+}
+
+.hrms-employee-contact-cell--split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--emp-cell-pad-x) + var(--emp-phone-col));
+  width: 1px;
+  background: var(--emp-col-border);
+  pointer-events: none;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--emp-phone-col);
+  gap: 0;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact-email {
+  padding-right: 10px;
+}
+
+.hrms-employee-contact-cell--split .hrms-employee-contact-phone {
+  padding-left: 10px;
+}
+
+/* Business contact: email first, phone right after it, one line.
+   The email shrinks with an ellipsis; the phone is never cut. */
+.hrms-employee-contact {
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+
+.hrms-employee-table .hrms-employee-contact-item {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text, #152344);
+  font-weight: 300;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hrms-employee-contact-email {
+  flex: 1 1 auto;
+}
+
+.hrms-employee-contact-phone {
+  flex: 0 0 auto;
+}
+
+.hrms-employee-contact-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hrms-employee-contact-phone > span {
+  overflow: visible;
+}
+
+.hrms-employee-contact-item svg {
+  flex: none;
+  color: var(--primary, #1647c8);
+}
+
+.hrms-employee-table .hrms-employee-contact-item:hover {
+  color: var(--primary, #1647c8);
+  text-decoration: underline;
+}
+
+/* Status capsule: same height, min-width, padding and radius for every
+   status; centred in its cell. Only the colour modifiers differ. */
+.hrms-employee-status-heading,
+.hrms-employee-table tbody td.hrms-employee-status-cell {
+  text-align: center !important;
+}
+
+.hrms-employee-status {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 13px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.hrms-employee-status--active {
+  color: #08783e;
+  background: #def5e9;
+}
+
+.hrms-employee-status--leave {
+  color: #1762c5;
+  background: #e3efff;
+}
+
+.hrms-employee-status--pip,
+.hrms-employee-status--warning {
+  color: #9a6411;
+  background: #fff1d8;
+}
+
+.hrms-employee-status--suspended,
+.hrms-employee-status--inactive {
+  color: #c21f3c;
+  background: #ffe5e9;
+}
+
+.hrms-employee-status--notice {
+  color: #6945a8;
+  background: #eee7fb;
+}
+
+.hrms-employee-status--neutral {
+  color: #5d6882;
+  background: #edf0f7;
+}
+
+.hrms-employee-actions-heading {
+  text-align: center !important;
+}
+
+.hrms-employee-actions-cell {
+  position: relative;
+  text-align: center !important;
+  white-space: nowrap;
+}
+
+.hrms-employee-icon-button {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  color: var(--primary, #1647c8);
+  background: #f8faff;
+  cursor: pointer;
+}
+
+.hrms-employee-icon-button:hover {
+  border-color: #aebff2;
+  background: #edf2ff;
+}
+
+/* Inside the table the controls follow the Sales table buttons:
+   white, primary outline, 6px radius, filled on hover. */
+.hrms-employee-table .hrms-employee-icon-button {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border: 1px solid var(--primary, #1647c8);
+  border-radius: 6px;
+  color: var(--primary, #1647c8);
+  background: var(--white, #fff);
+}
+
+.hrms-employee-table .hrms-employee-icon-button:hover {
+  border-color: var(--primary, #1647c8);
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  margin-left: 6px;
+}
+
+.hrms-employee-actions-cell,
+.hrms-employee-chat-cell {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+
+.hrms-employee-row-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 158px;
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(22, 42, 88, .14);
+}
+
+.hrms-employee-row-menu button {
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: #26365e;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.hrms-employee-row-menu button:hover {
+  color: var(--primary, #1647c8);
+  background: #f1f5ff;
+}
+
+.hrms-employee-table tbody td.hrms-employee-empty {
+  height: 100px;
+  color: var(--mute, #66718e);
+  font-weight: 300;
+  text-align: center;
+}
+
+/* Chat column */
+.hrms-employee-chat-heading,
+.hrms-employee-chat-cell {
+  text-align: center !important;
+}
+
+.hrms-employee-icon-button.is-active,
+.hrms-employee-table .hrms-employee-icon-button.is-active {
+  border-color: var(--primary, #1647c8);
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+/* Floating chat window: fixed to the corner, no backdrop, page stays usable behind it */
+.hrms-chat {
+  position: fixed;
+  z-index: 900;
+  right: 24px;
+  bottom: 24px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  height: 440px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(10, 25, 63, .22);
+}
+
+.hrms-chat-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  color: #fff;
+  background: var(--navy, #101936);
+}
+
+.hrms-chat-header .hrms-employee-avatar {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.hrms-chat-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hrms-chat-title strong {
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-title span {
+  overflow: hidden;
+  color: rgba(255, 255, 255, .72);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-header .hrms-employee-icon-button {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  border-color: transparent;
+  color: #fff;
+  background: rgba(255, 255, 255, .14);
+}
+
+.hrms-chat-header .hrms-employee-icon-button:hover {
+  background: rgba(255, 255, 255, .26);
+}
+
+.hrms-chat-messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f5f7ff;
+}
+
+.hrms-chat-empty {
+  margin: auto;
+  max-width: 220px;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.hrms-chat-message {
+  max-width: 80%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hrms-chat-message p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.hrms-chat-message time {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  text-align: right;
+  opacity: .7;
+}
+
+.hrms-chat-message--me {
+  align-self: flex-end;
+  border-bottom-right-radius: 3px;
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-chat-message--them {
+  align-self: flex-start;
+  border-bottom-left-radius: 3px;
+  border: 1px solid var(--line, #dce3f7);
+  color: var(--navy, #101936);
+  background: #fff;
+}
+
+.hrms-chat-form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #edf0f8;
+  background: #fff;
+}
+
+.hrms-chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  color: var(--navy, #101936);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.hrms-chat-form input:focus {
+  border-color: var(--primary, #1647c8);
+  box-shadow: 0 0 0 3px rgba(22, 71, 200, .08);
+}
+
+.hrms-chat-send {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--primary, #1647c8);
+  cursor: pointer;
+}
+
+.hrms-chat-send:hover:not(:disabled) {
+  filter: brightness(.92);
+}
+
+.hrms-chat-send:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* Grid view */
+.hrms-employee-grid-view {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hrms-employee-grid-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-employee-grid-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hrms-employee-grid-card h3 {
+  margin: 2px 0 0;
+  color: var(--navy, #101936);
+  font-size: 14px;
+}
+
+.hrms-employee-grid-card p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-employee-grid-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 0;
+  border-top: 1px solid #edf0f8;
+  color: #52617f;
+  font-size: 11px;
+}
+
+.hrms-employee-empty-card {
+  grid-column: 1 / -1;
+  padding: 32px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 10px;
+  color: var(--mute, #66718e);
+  background: #fff;
+  text-align: center;
+}
+
+/* Pagination */
+.hrms-employee-pagination {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 22px;
+  color: var(--navy, #101936);
+}
+
+.hrms-employee-pagination-summary {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.hrms-employee-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hrms-employee-page-button {
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  color: #24355f;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.hrms-employee-page-button:hover:not(:disabled) {
+  border-color: #9fb4ef;
+  background: #f3f6ff;
+}
+
+.hrms-employee-page-button.is-active {
+  border-color: var(--primary, #1647c8);
+  color: #fff;
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-page-button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.hrms-employee-go-to {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  color: #52617f;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hrms-employee-go-to input {
+  width: 45px;
+  height: 34px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  padding: 0 5px;
+  color: var(--navy, #101936);
+  background: #fff;
+  text-align: center;
+  font: inherit;
+}
+
+/* Employee details dialog */
+.hrms-employee-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 22, 48, .42);
+}
+
+.hrms-employee-modal {
+  width: min(620px, 100%);
+  max-height: min(85vh, 720px);
+  overflow-y: auto;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(10, 25, 63, .2);
+}
+
+.hrms-employee-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 19px 21px;
+  border-bottom: 1px solid #edf0f8;
+}
+
+.hrms-employee-modal-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hrms-employee-modal-person h2 {
+  margin: 0 0 3px;
+  color: var(--navy, #101936);
+  font-size: 17px;
+}
+
+.hrms-employee-modal-person p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-employee-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px 21px;
+}
+
+.hrms-employee-detail-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 10px 12px 0;
+  border-bottom: 1px solid #edf0f8;
+}
+
+.hrms-employee-detail-item span {
+  color: var(--mute, #66718e);
+  font-size: 11px;
+}
+
+.hrms-employee-detail-item strong {
+  overflow-wrap: anywhere;
+  color: var(--navy, #101936);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hrms-employee-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 21px 19px;
+}
+
+.hrms-employee-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Responsive layout */
+@media (max-width: 1250px) {
+  .hrms-employee-select-filters {
+    gap: 8px;
+  }
+
+}
+
+@media (max-width: 1100px) {
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 2;
+  }
+
+  .hrms-employee-select-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hrms-employee-grid-view {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hrms-chat {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    height: min(70vh, 440px);
+  }
+
+  .hrms-employees-page {
+    gap: 16px;
+  }
+
+  .hrms-employees-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+
+  .hrms-employees-heading .hrms-employee-button {
+    align-self: flex-start;
+  }
+
+  .hrms-employees-heading p {
+    font-size: 13px;
+  }
+
+  .hrms-employee-kpi-section {
+    --emp-kpi-columns: 1;
+    gap: 9px;
+  }
+
+  .hrms-employee-kpi {
+    min-height: 78px;
+  }
+
+  .hrms-employee-kpi-icon {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+  }
+
+  .hrms-employee-kpi-value-row strong {
+    font-size: 24px;
+  }
+
+  .hrms-employee-toolbar {
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .hrms-employee-grid-view {
+    grid-template-columns: 1fr;
+  }
+
+  .hrms-employee-pagination {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 11px;
+  }
+
+  .hrms-employee-pagination-controls {
+    flex-wrap: wrap;
+  }
+
+  .hrms-employee-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Performance column (Manager view): compact three-line KPI summary */
+.hrms-employee-perf {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--mute, #66718e);
+  font-size: 11px;
+}
+
+.hrms-employee-perf b {
+  margin-right: 4px;
+  color: var(--navy, #101936);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hrms-employee-table tbody td.col-agents,
+.hrms-employee-table tbody td.col-enrolments {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Performance button (Manager view) */
+.hrms-employee-perf-btn {
+  align-self: center;
+  margin-top: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--primary, #1647c8);
+  border-radius: 6px;
+  color: var(--primary, #1647c8);
+  background: var(--white, #fff);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.hrms-employee-perf-btn:hover {
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
+}
+
+.hrms-employee-table tbody td .hrms-employee-perf-btn {
+  font-weight: 600;
+}
+
+/* Sales panel modal: large, centred. z-index stays below the Sales call-history popup (1000). */
+.hrms-sales-modal-backdrop {
+  position: fixed;
+  z-index: 950;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 22, 48, .5);
+}
+
+.hrms-sales-modal {
+  width: min(1280px, 100%);
+  height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
+  background: var(--bg, #f5f6fa);
+  box-shadow: 0 18px 55px rgba(10, 25, 63, .3);
+}
+
+.hrms-sales-modal-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line, #dce3f7);
+  background: var(--white, #fff);
+}
+
+.hrms-sales-modal-header h2 {
+  margin: 0 0 2px;
+  color: var(--navy, #101936);
+  font-size: 17px;
+}
+
+.hrms-sales-modal-header p {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-sales-modal-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+  padding: 20px 22px 26px;
+}
+
+@media (max-width: 600px) {
+  .hrms-sales-modal-backdrop { padding: 8px; }
+  .hrms-sales-modal { height: 94vh; }
+  .hrms-sales-modal-body { padding: 14px; }
+}

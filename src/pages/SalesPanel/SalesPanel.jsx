@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import './SalesPanel.css'
 import { Kpis, Panel, LineChart } from '../../components'
 import { SALES, CLIENT_PERFORMANCE, SALES_ENTRIES, ATTENTION, COUNTRIES, AREAS_BY_COUNTRY } from '../../data/sales'
+import { salesKpis } from '../../selectors/employeePerformance'
 
 /* ================================================================== */
 /*  Constants                                                          */
@@ -299,39 +300,45 @@ function EntriesTable({ panel, entries, onEscalate, escalatedIds }) {
 /*  SalesPanel — B2B/B2C switch, filters, KPIs, performance, entries   */
 /* ================================================================== */
 
-export default function SalesPanel() {
+// ownerId (optional): show only this employee's entries (used by the Employees page modal).
+export default function SalesPanel({ ownerId }) {
   const [panel, setPanel] = useState('b2b')
   const [period, setPeriod] = useState('today')
   const [f, setF] = useState({ country: '', state: '', date: '' })
   const [escalatedIds, setEscalatedIds] = useState([])
   const set = patch => setF(prev => ({ ...prev, ...patch }))
   const name = PANELS.find(p => p[0] === panel)[1]
-  const { kpis: k } = SALES[panel]
   const areas = AREAS_BY_COUNTRY[f.country] || []
 
   // Performance: potential clients gained vs working hours (same x-axis, two charts).
   const performanceRows = CLIENT_PERFORMANCE[panel]?.[period] || []
   const clientsData = useMemo(() => toChartData(performanceRows, 1), [performanceRows])
 
+  const entries = useMemo(() => (SALES_ENTRIES[panel] || []).filter(entry =>
+    (!ownerId || entry.ownerId === ownerId) &&
+    (!f.country || entry.country === f.country) &&
+    (!f.state || entry.state === f.state) &&
+    (!f.date || entry.createdAt === f.date)
+  ), [panel, ownerId, f.country, f.state, f.date])
+
+  // KPI cards are derived from the filtered entries with the SAME function the
+  // Employees page uses (selectors/employeePerformance.js), so the numbers always agree.
+  const k = useMemo(() => salesKpis(entries), [entries])
+  const shared = SALES[panel].kpis.shared // no source field for this yet; stays static until the backend provides it
+
   const cards = [
-    ['Call Made Today', k.calls, 'Calls'],
+    ['Call Made Today', k.callsToday, 'Calls'],
     ['Follow Up Today', k.followUp, 'Agents'],
-    { label: 'Pending Calls', value: k.pending, note: 'Still to call', tone: 'alert' },
+    { label: 'Pending Calls', value: k.pendingCalls, note: 'Still to call', tone: 'alert' },
     ['Potential Agents', k.potential, 'Agents'],
     ['Interested Agents', k.interested, 'Agents'],
     ['Not Interested Agents', k.notInterested, 'Agents'],
-    ['Data Shared', k.shared, 'Shared today'],
+    ['Data Shared', shared, 'Shared today'],
   ]
 
   const attentionRows = ATTENTION
     .filter(a => a.panel === panel && (!f.country || a.country === f.country) && (!f.state || a.state === f.state) && (!f.date || a.due <= f.date))
     .map(a => ({ ...a, dueLabel: `${a.state}, ${a.country} · due ${day(a.due)}` }))
-
-  const entries = useMemo(() => (SALES_ENTRIES[panel] || []).filter(entry =>
-    (!f.country || entry.country === f.country) &&
-    (!f.state || entry.state === f.state) &&
-    (!f.date || entry.createdAt === f.date)
-  ), [panel, f.country, f.state, f.date])
 
   const handleEscalate = entry => {
     // UI-only placeholder. Replace with POST /api/sales/:id/escalations.
@@ -386,23 +393,22 @@ export default function SalesPanel() {
 
       <div className="sales-kpis"><Kpis items={cards} /></div>
 
-      <div className="grid2">
+      <div className="grid2" style={ownerId ? { gridTemplateColumns: '1fr' } : undefined}>
         <Panel title={`Performance · ${name}`}>
           <div className="sp-periods" role="group" aria-label="Period">
             {PERIODS.map(([key, label]) => (
               <button key={key} className={period === key ? 'on' : ''} aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>
             ))}
-            <span className="muted small sp-unit">Potential clients gained vs working hours</span>
+            <span className="muted small sp-unit">{ownerId ? 'Team-wide: ' : ''}Potential clients gained vs working hours</span>
           </div>
 
           <div className="sp-chart-wrap">
-            {/* <span className="sp-axis-y">No. of potential client gained</span> */}
             <div className="sp-chart-main">
               <LineChart data={clientsData} format={value => String(value)} label={`Potential clients gained, ${period}`} />
-              {/* <span className="sp-axis-x">Working Hours</span> */}
             </div>
           </div>
         </Panel>
+        {!ownerId && (
         <Panel title="Needs attention" action="View all">
           {attentionRows.length ? (
             <div className="sp-attention-list">
@@ -418,6 +424,7 @@ export default function SalesPanel() {
             </div>
           ) : <p className="muted small">Nothing needs attention for these filters.</p>}
         </Panel>
+        )}
       </div>
 
       <div className="sp-entries-section">

@@ -31,7 +31,7 @@ import './HRMSDashboard.css'
 import { HrmsProvider } from '../../context/HrmsContext'
 import AnnouncementSlider from './AnnouncementSlider/AnnouncementSlider'
 import Attendance from '../admin/Attendance/Attendance'
-import Employees from './Employees/Employees'
+import Employees from '../../pages/Employees/Employees'
 import MyAttendance from './MyAttendance/MyAttendance'
 import { ComplaintsPanel, AnnouncementsPanel } from './HrmsTables/HrmsTables'
 
