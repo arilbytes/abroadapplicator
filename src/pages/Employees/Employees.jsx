@@ -7,6 +7,7 @@ import {
 import { getAccess } from '../../rbac/permissions'
 import { agentsHandledBy, enrolmentsThisMonth } from '../../selectors/employeePerformance'
 import EmployeeSalesModal from './EmployeeSalesModal'
+import EmployeeReportsModal from './EmployeeReportsModal'
 
 const PAGE_SIZE = 7
 const DASH = '—'
@@ -520,6 +521,7 @@ export default function Employees({
   const [chatEmployee, setChatEmployee] = useState(null)
   const [chats, setChats] = useState({})
   const [salesEmployee, setSalesEmployee] = useState(null)
+  const [reportsEmployee, setReportsEmployee] = useState(null)
 
   const sourceRecords = Array.isArray(employeeRecords)
     ? employeeRecords
@@ -760,16 +762,31 @@ export default function Employees({
     },
     performance: {
       label: 'Performance', w: 130, center: true,
-      cell: e => access.can('viewPerformance') && (
-        <button
-          type="button"
-          className="hrms-employee-perf-btn"
-          onClick={() => setSalesEmployee(e)}
-          aria-haspopup="dialog"
-          aria-label={`View sales panel for ${e.name}`}
-        >
-          View sales
-        </button>
+      cell: e => (
+        <div className="hrms-employee-perf-actions">
+          {access.can('viewPerformance') && (
+            <button
+              type="button"
+              className="hrms-employee-perf-btn"
+              onClick={() => setSalesEmployee(e)}
+              aria-haspopup="dialog"
+              aria-label={`View sales panel for ${e.name}`}
+            >
+              Sales
+            </button>
+          )}
+          {access.can('viewReports') && (
+            <button
+              type="button"
+              className="hrms-employee-perf-btn"
+              onClick={() => setReportsEmployee(e)}
+              aria-haspopup="dialog"
+              aria-label={`View daily reports for ${e.name}`}
+            >
+              Reports
+            </button>
+          )}
+        </div>
       ),
     },
     chat: {
@@ -1070,6 +1087,10 @@ export default function Employees({
 
       {access.can('viewPerformance') && salesEmployee && (
         <EmployeeSalesModal employee={salesEmployee} onClose={() => setSalesEmployee(null)} />
+      )}
+
+      {access.can('viewReports') && reportsEmployee && (
+        <EmployeeReportsModal employee={reportsEmployee} onClose={() => setReportsEmployee(null)} />
       )}
 
       {access.can('chat') && chatEmployee && (

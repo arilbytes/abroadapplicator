@@ -1378,3 +1378,11 @@
   .hrms-sales-modal { height: 94vh; }
   .hrms-sales-modal-body { padding: 14px; }
 }
+
+/* Sales + Reports buttons side by side in the Performance column */
+.hrms-employee-perf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}

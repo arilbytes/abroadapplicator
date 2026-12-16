@@ -139,3 +139,7 @@ For the manager's view I want to remove few kpi cards and Change "Total Staff" t
 <div>
 
 So, I made a copy of my frontend react folder (which was already associated with some git repo let's say this is our original folder) in my local device to test some changes in the frontend now I'm happy with the changes now I want to to merge those changes in my original folder
+
+
+<div>
+So you already know about the complete architecture of my project, there's one "Daily Sales & Activities Report" which is on paper right now what I want is to make it digital in my current project where employee could fill the metrics of all the tasks he did today and manager could see it from a button of atleast past 3 months in kpi cards or whatever feels right in my current ui, just a button and pop-up modal would look great, I'm attaching the page of "Daily Sales & Activities Report", a separate page with updated metrics for each employee would look nice, your goal is to brainstorm and tell me the plan of how could we add this feature and where while preserving current ui of the project before actually writing the code, any suggestions are welcomed 

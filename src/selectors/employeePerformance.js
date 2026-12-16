@@ -3,23 +3,30 @@ import { AGENTS, ENROLMENTS } from '../data/hrmsRelations'
 
 const ymd = d => d.toLocaleDateString('en-CA')
 
-// Pure function. SalesPanel passes its filtered entries; Employees passes one owner's entries.
+// Single source of truth for the Sales KPI formulas.
+// SalesPanel passes its filtered entries; Employees passes the entries owned by one employee.
 export function salesKpis(entries, now = new Date()) {
   const today = ymd(now)
-  const calls = entries.flatMap(e => e.calls || [])
-  const count = s => entries.filter(e => e.status === s).length
+  const calls = entries.flatMap(entry => entry.calls || [])
+  const count = status => entries.filter(entry => entry.status === status).length
   return {
-    callsToday: calls.filter(c => c.status === 'Completed' && c.date === today).length,
+    callsToday: calls.filter(call => call.status === 'Completed' && call.date === today).length,
     followUp: count('Follow-up'),
-    pendingCalls: calls.filter(c => c.status === 'Pending').length,
+    pendingCalls: calls.filter(call => call.status === 'Pending').length,
     interested: count('Interested'),
     notInterested: count('Not Interested'),
     potential: count('Interested') + count('Follow-up') + count('Onboarding'),
   }
 }
 
-export const entriesOf = id => [...SALES_ENTRIES.b2b, ...SALES_ENTRIES.b2c].filter(e => e.ownerId === id)
-export const performanceOf = (id, now) => salesKpis(entriesOf(id), now)
-export const agentsHandledBy = id => AGENTS.filter(a => a.rmId === id).length
-export const enrolmentsThisMonth = (id, now = new Date()) =>
-  ENROLMENTS.filter(e => e.employeeId === id && e.date.startsWith(ymd(now).slice(0, 7))).length
+export const entriesOf = employeeId =>
+  [...SALES_ENTRIES.b2b, ...SALES_ENTRIES.b2c].filter(entry => entry.ownerId === employeeId)
+
+export const performanceOf = (employeeId, now) => salesKpis(entriesOf(employeeId), now)
+
+export const agentsHandledBy = employeeId => AGENTS.filter(agent => agent.rmId === employeeId).length
+
+export const enrolmentsThisMonth = (employeeId, now = new Date()) => {
+  const month = ymd(now).slice(0, 7)
+  return ENROLMENTS.filter(item => item.employeeId === employeeId && item.date.startsWith(month)).length
+}
