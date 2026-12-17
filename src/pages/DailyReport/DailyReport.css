@@ -62,7 +62,6 @@ fieldset.dr-field legend { padding: 0; margin-bottom: 6px; font-size: 12px; font
 .dr-table tr.is-missing td { color: var(--mute); font-style: italic; text-align: left; }
 .dr-table tr.is-missing td:first-child { font-style: normal; }
 .dr-empty { color: var(--mute); padding: 28px !important; }
-.dr-more { align-self: center; }
 
 .dr-badge { display: inline-block; min-width: 64px; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; }
 .dr-badge.is-met { color: #16834a; background: #e1f4e8; }
@@ -93,3 +92,11 @@ fieldset.dr-field legend { padding: 0; margin-bottom: 6px; font-size: 12px; font
   .dr-view-row { flex-direction: column; gap: 2px; }
   .dr-view-row b { text-align: left; }
 }
+
+/* Pagination (20 entries per page) */
+.dr-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.dr-pager-controls { display: flex; gap: 6px; }
+.dr-page-btn { min-width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--navy); font-size: 12px; font-weight: 600; cursor: pointer; }
+.dr-page-btn:hover:not(:disabled) { border-color: var(--primary); }
+.dr-page-btn.is-active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+.dr-page-btn:disabled { opacity: .4; cursor: not-allowed; }

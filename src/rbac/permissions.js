@@ -66,7 +66,7 @@ export const EMPLOYEE_KPI_IDS = [
 // optional per role: kpiLabels { kpiId: 'Label' }, columnLabels { columnId: 'Label' }, columnWidths { columnId: '10%' | 120 }
 const FULL = {
   kpis: EMPLOYEE_KPI_IDS,
-  columns: ['sr', 'employee', 'contact', 'designation', 'department', 'joining', 'status', 'chat', 'actions'],
+  columns: ['sr', 'employee', 'email', 'phone', 'designation', 'department', 'joining', 'status', 'chat', 'actions'],
   actions: ['add', 'edit', 'view', 'chat', 'copyId', 'viewPersonal'],
   scope: 'all',
 }
@@ -78,12 +78,12 @@ export const ACCESS = {
     manager: {
       kpis: ['total', 'active', 'onLeave', 'inactive'],
       kpiLabels: { total: 'Total Team' },
-      columns: ['sr', 'employee', 'designation', 'contact', 'agents', 'enrolments', 'status', 'performance', 'chat'],
+      columns: ['sr', 'employee', 'designation', 'email', 'phone', 'agents', 'enrolments', 'status', 'performance', 'chat'],
       columnLabels: { agents: 'Agents Handling', enrolments: 'Enrollments/\u200BMonth' },
       // Percent widths (total 100%) so the Manager table fits without a horizontal scrollbar.
       columnWidths: {
-        sr: '4%', employee: '13%', designation: '10%', contact: '22%',
-        agents: '9%', enrolments: '11%', status: '11%', performance: '14%', chat: '6%',
+        sr: '4%', employee: '12%', designation: '9%', email: '16%', phone: '12%',
+        agents: '8%', enrolments: '10%', status: '10%', performance: '13%', chat: '6%',
       },
       actions: ['chat', 'viewPerformance', 'viewReports'], // no add, edit, view details, copy or personal contact
       scope: 'all',  // TODO: 'team' once a logged-in user id exists

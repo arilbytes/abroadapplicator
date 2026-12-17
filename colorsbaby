@@ -143,3 +143,25 @@ So, I made a copy of my frontend react folder (which was already associated with
 
 <div>
 So you already know about the complete architecture of my project, there's one "Daily Sales & Activities Report" which is on paper right now what I want is to make it digital in my current project where employee could fill the metrics of all the tasks he did today and manager could see it from a button of atleast past 3 months in kpi cards or whatever feels right in my current ui, just a button and pop-up modal would look great, I'm attaching the page of "Daily Sales & Activities Report", a separate page with updated metrics for each employee would look nice, your goal is to brainstorm and tell me the plan of how could we add this feature and where while preserving current ui of the project before actually writing the code, any suggestions are welcomed 
+
+
+<div>
+1) For the employee's view, "My past report" panel under Period dropdown I want these : 1) Today 2) Last 15 Days 3) Last 1 Month 4) Last 3 Months 5) Custom Range.
+2) In the manager's view add ranges for the entries in pages, 20 entries each for single page instead of the current "show more (x left)" button thing
+
+<div>
+Act as a senior software engineer and Here's the entire codebase for a company's portal to manage the workflow, attendance, agents, employees, students etc. I'm thinking about making the sales panel live this week so that we could track the working progress of employees digitally only the frontend part is almost done the rest of the things yet to finish. Your goal is to tell me how could I make the sales panel live in 3 days so that I could test the rest, I'm thinking about using postgresql and prisma for backend and cloudfare r2 so answer accordingly, for the prototype any free of cost suggestions also appreciated. List everything that is left and needs to be done in order to make the sales panel live for the hierarchy view with real time live data, provide a step by step plan for the same.
+<div>
+
+<div>
+1) In HRMS view inside employee panel, I don't want the icons of the kpi cards to be colourful Keep it how "Total Staff" and "Notice Period" is i.e flat dark blue and sky blue color also the shape of the icons should be rounded corners squares 2) For the employee entry table the "Business Contact" columns consist email and phone number change the name from "Business Contact" to separte coloums "Email" and "Phone Number" like every other coloums 
+
+
+<div>
+dailyReportSchema.js : Commented the DSA metrics which sir told me, now for the employee's view I want to move these input fields for every employee before clicking on the logout button in the attendance 1) Major Challenges/Issues (Brief) 2) Additional Notes and Recommendations iii)  : 4) B2C Target Achieved, If No, then exlain : 
+<div>
+
+<div>
+
+For the manager and employee's view I want to move these input fields (which were in the reports panel for the employee's view) for every manager/employee before clicking on the logout button in the attendance (make it unclickable) 1)B2C Target Achieved(Yes/No), If No, then exlain : 2)B2B Target Achieved(Yes/No), If No, then explain: 3) Tried anything new to enhance anything(Yes/No), If yes, explain : 4) Major Challenges/Issues (Brief) : 5) Additional Notes & Recommendations (Optional) : 
+

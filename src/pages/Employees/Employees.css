@@ -25,7 +25,7 @@
 .hrms-employees-heading h1 {
   margin: 0 0 5px;
   color: var(--navy, #101936);
-  font-size: clamp(25px, 2.2vw, 34px);
+  font-size: clamp(25px, 2.2vw, 25px);
   line-height: 1.15;
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -34,7 +34,7 @@
 .hrms-employees-heading p {
   margin: 0;
   color: var(--mute, #66718e);
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -114,7 +114,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 12px;
+  color: #1748c8;        /* dark blue icon */
+  background: #e5edff;   /* sky blue square */
 }
 
 .hrms-employee-kpi-content {
@@ -172,7 +174,7 @@
   background: #e5edff;
 }
 
-.hrms-employee-kpi--green .hrms-employee-kpi-icon {
+/* .hrms-employee-kpi--green .hrms-employee-kpi-icon {
   color: #07874b;
   background: #dff5e9;
 }
@@ -205,7 +207,7 @@
 .hrms-employee-kpi--indigo .hrms-employee-kpi-icon {
   color: #3f4fc4;
   background: #e8ebff;
-}
+} */
 
 /* Filter bar: one clean row of dropdowns with the list/grid toggle on the right.
    NOTE: global.css styles every <label> as a column flex box with bold 12px text,
@@ -370,7 +372,7 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 1203px;           /* scroll sideways instead of squeezing the contents */
+  min-width: 960px;            /* lowered from 1203px so the table fits desktop without a horizontal scrollbar */
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -515,8 +517,38 @@
 
 /* Divider between email and phone: same colour as the other column lines,
    full cell height, body rows only (the header cell is not split). */
-.hrms-employee-table tbody td.hrms-employee-contact-cell {
-  position: relative;
+.hrms-employee-table .col-email .hrms-employee-contact-item,
+.hrms-employee-table .col-phone .hrms-employee-contact-item {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Email links must never push the column wider than its registry width. */
+.hrms-employee-table .col-email .hrms-employee-contact-item > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* FIX: phone column — the number may shrink and ellipsis instead of
+   overflowing the fixed-width cell on narrow viewports. */
+.hrms-employee-table tbody td.col-phone {
+  overflow: hidden;
+}
+
+.hrms-employee-table .col-phone .hrms-employee-contact-item {
+  overflow: hidden;
+}
+
+.hrms-employee-table .col-phone .hrms-employee-contact-item > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hrms-employee-contact-cell--split::after {
@@ -530,19 +562,7 @@
   pointer-events: none;
 }
 
-.hrms-employee-contact-cell--split .hrms-employee-contact {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--emp-phone-col);
-  gap: 0;
-}
 
-.hrms-employee-contact-cell--split .hrms-employee-contact-email {
-  padding-right: 10px;
-}
-
-.hrms-employee-contact-cell--split .hrms-employee-contact-phone {
-  padding-left: 10px;
-}
 
 /* Business contact: email first, phone right after it, one line.
    The email shrinks with an ellipsis; the phone is never cut. */
@@ -571,8 +591,10 @@
   flex: 1 1 auto;
 }
 
+/* FIX: phone can shrink (0 1 auto) so it ellipsises in narrow columns. */
 .hrms-employee-contact-phone {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .hrms-employee-contact-item > span {
@@ -581,9 +603,9 @@
   text-overflow: ellipsis;
 }
 
-.hrms-employee-contact-phone > span {
-  overflow: visible;
-}
+/* FIX: removed the old `.hrms-employee-contact-phone > span { overflow: visible }`
+   override — it was what let the number spill out of its cell. The base
+   `.hrms-employee-contact-item > span` rule above now handles it. */
 
 .hrms-employee-contact-item svg {
   flex: none;
@@ -600,14 +622,19 @@
 .hrms-employee-status-heading,
 .hrms-employee-table tbody td.hrms-employee-status-cell {
   text-align: center !important;
+  /* FIX: clip anything that tries to poke past the fixed column width. */
+  overflow: hidden;
 }
 
+/* FIX: min-width was a hard 100px, which exceeded the 96px content box of
+   the 116px status column. min(100px, 100%) keeps the uniform look when
+   there is room and shrinks to fit the cell when there isn't. */
 .hrms-employee-status {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 100px;
+  min-width: min(100px, 100%);
   min-height: 26px;
   max-width: 100%;
   padding: 4px 10px;
@@ -617,6 +644,8 @@
   line-height: 1.2;
   text-align: center;
   white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .hrms-employee-status--active {
@@ -762,23 +791,26 @@
   background: var(--primary, #1647c8);
 }
 
-/* Floating chat window: fixed to the corner, no backdrop, page stays usable behind it */
+/* Chat window: fills the screen area to the right of the sidebar */
 .hrms-chat {
   position: fixed;
   z-index: 900;
-  right: 24px;
-  bottom: 24px;
-  width: 340px;
-  max-width: calc(100vw - 24px);
-  height: 440px;
-  max-height: calc(100vh - 110px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width, 260px);
+  margin: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--line, #dce3f7);
-  border-radius: 14px;
+  border: none;
+  border-radius: 0;
   background: #fff;
-  box-shadow: 0 14px 40px rgba(10, 25, 63, .22);
+  box-shadow: none;
 }
 
 .hrms-chat-header {
@@ -891,6 +923,136 @@
   background: #fff;
 }
 
+/* --- Attachments inside a sent/received message ------------------- */
+.hrms-chat-message-attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.hrms-chat-message-attachments:last-child {
+  margin-bottom: 0;
+}
+
+.hrms-chat-attachment-image {
+  display: block;
+  max-width: 100%;
+}
+
+.hrms-chat-attachment-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.hrms-chat-attachment-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 11.5px;
+}
+
+.hrms-chat-message--them .hrms-chat-attachment-file {
+  border-color: var(--line, #dce3f7);
+  background: #f5f7ff;
+}
+
+.hrms-chat-attachment-file > svg {
+  flex: none;
+}
+
+.hrms-chat-attachment-file > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hrms-chat-attachment-file strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-attachment-file small {
+  font-size: 10px;
+  opacity: .75;
+}
+
+/* --- Pending attachments strip (above the input) ------------------ */
+.hrms-chat-pending {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 0;
+  background: #fff;
+}
+
+.hrms-chat-pending-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 6px 4px 8px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 8px;
+  background: #f5f7ff;
+  color: #26365e;
+  font-size: 11px;
+}
+
+.hrms-chat-pending-item > svg {
+  flex: none;
+  color: var(--primary, #1647c8);
+}
+
+.hrms-chat-pending-thumb {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.hrms-chat-pending-name {
+  min-width: 0;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hrms-chat-pending-item button {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #5d6882;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hrms-chat-pending-item button:hover {
+  color: #c21f3c;
+  background: #ffe5e9;
+}
+
 .hrms-chat-form {
   flex: none;
   display: flex;
@@ -901,7 +1063,31 @@
   background: #fff;
 }
 
-.hrms-chat-form input {
+/* Hide the real file input; the paperclip button clicks it. */
+.hrms-chat-file-input {
+  display: none;
+}
+
+.hrms-chat-attach {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 9px;
+  color: var(--primary, #1647c8);
+  background: #fff;
+  cursor: pointer;
+}
+
+.hrms-chat-attach:hover {
+  border-color: #aebff2;
+  background: #f1f5ff;
+}
+
+.hrms-chat-form input[type="text"] {
   flex: 1;
   min-width: 0;
   height: 38px;
@@ -915,7 +1101,7 @@
   outline: none;
 }
 
-.hrms-chat-form input:focus {
+.hrms-chat-form input[type="text"]:focus {
   border-color: var(--primary, #1647c8);
   box-shadow: 0 0 0 3px rgba(22, 71, 200, .08);
 }
@@ -1202,11 +1388,15 @@
 
 @media (max-width: 600px) {
   .hrms-chat {
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     width: auto;
-    height: min(70vh, 440px);
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
   }
 
   .hrms-employees-page {

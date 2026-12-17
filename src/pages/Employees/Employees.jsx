@@ -1,3 +1,4 @@
+// Employees.jsx
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './Employees.css'
 import {
@@ -32,6 +33,14 @@ const ICON_PATHS = {
       <path d="M12 14c-1-5-5-7-9-7 1 5 4 8 9 8" />
       <path d="M12 11c1-5 5-7 9-7-1 5-4 8-9 8" />
       <path d="M8 21h8" />
+    </>
+  ),
+  // Lucide <Wind /> — used for the "On Leave" KPI card.
+  wind: (
+    <>
+      <path d="M12.8 19.6A2 2 0 1 0 14 16H2" />
+      <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" />
+      <path d="M9.8 4.4A2 2 0 1 1 11 8H2" />
     </>
   ),
   inactive: (
@@ -127,21 +136,14 @@ const ICON_PATHS = {
       <circle cx="19" cy="12" r="1" />
     </>
   ),
-//   chat: (
-//   <>
-//     <rect width="16" height="13" x="6" y="4" rx="2" />
-//     <path d="m22 7-7.1 3.78c-.57.3-1.23.3-1.8 0L6 7" />
-//     <path d="M2 8v11c0 1.1.9 2 2 2h14" />
-//   </>
-// ),
-chat: (
-  <>
-    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-    <path d="M8 12h.01" />
-    <path d="M12 12h.01" />
-    <path d="M16 12h.01" />
-  </>
-),
+  chat: (
+    <>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+      <path d="M8 12h.01" />
+      <path d="M12 12h.01" />
+      <path d="M16 12h.01" />
+    </>
+  ),
   send: (
     <>
       <path d="m22 2-7 20-4-9-9-4z" />
@@ -160,6 +162,15 @@ chat: (
     <path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-4-2-2 2a14 14 0 0 1-6-6l2-2-2-4z" />
   ),
   close: <path d="m18 6-12 12M6 6l12 12" />,
+  paperclip: (
+    <path d="M21.44 11.05 12.25 20.24a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+  ),
+  file: (
+    <>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+    </>
+  ),
 }
 
 function Icon({ name, size = 18, className = '' }) {
@@ -254,6 +265,13 @@ function formatDate(value) {
   })
 }
 
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes)) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 function initials(name) {
   return String(name || '?')
     .trim()
@@ -335,11 +353,18 @@ function BusinessContact({ email, phone }) {
 /**
  * Small floating chat window. It is fixed to the bottom-right corner and has no
  * backdrop, so the page behind it stays visible and usable while it is open.
+ * Supports attaching files (images preview inline, other files render as a
+ * downloadable file chip).
  */
 function ChatBox({ employee, messages, onSend, onClose }) {
   const [draft, setDraft] = useState('')
+  const [pendingFiles, setPendingFiles] = useState([])
   const listRef = useRef(null)
   const inputRef = useRef(null)
+  const fileInputRef = useRef(null)
+  const pendingRef = useRef([])
+
+  pendingRef.current = pendingFiles
 
   useEffect(() => {
     const list = listRef.current
@@ -349,6 +374,11 @@ function ChatBox({ employee, messages, onSend, onClose }) {
   useEffect(() => {
     inputRef.current?.focus()
     setDraft('')
+    // Drop any unsent attachments when switching to another employee.
+    pendingRef.current.forEach(file => {
+      if (file.url) URL.revokeObjectURL(file.url)
+    })
+    setPendingFiles([])
   }, [employee.id])
 
   useEffect(() => {
@@ -359,11 +389,44 @@ function ChatBox({ employee, messages, onSend, onClose }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  function handleFiles(event) {
+    const files = Array.from(event.target.files || [])
+    if (!files.length) return
+    const mapped = files.map(file => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name: file.name,
+      size: file.size,
+      type: file.type || 'application/octet-stream',
+      url: URL.createObjectURL(file),
+      file,
+    }))
+    setPendingFiles(previous => {
+      const merged = [...previous, ...mapped]
+      const kept = merged.slice(0, 5)
+      // Revoke object URLs for anything that overflowed the 5-file cap.
+      merged.slice(5).forEach(file => {
+        if (file.url) URL.revokeObjectURL(file.url)
+      })
+      return kept
+    })
+    // Allow selecting the same file again later.
+    event.target.value = ''
+  }
+
+  function removePending(id) {
+    setPendingFiles(previous => {
+      const target = previous.find(file => file.id === id)
+      if (target?.url) URL.revokeObjectURL(target.url)
+      return previous.filter(file => file.id !== id)
+    })
+  }
+
   function submit(event) {
     event.preventDefault()
     const text = draft.trim()
-    if (!text) return
-    onSend(employee, text)
+    if (!text && pendingFiles.length === 0) return
+    onSend(employee, text, pendingFiles)
+    setPendingFiles([])
     setDraft('')
   }
 
@@ -389,7 +452,39 @@ function ChatBox({ employee, messages, onSend, onClose }) {
         {messages.length ? (
           messages.map(message => (
             <div key={message.id} className={`hrms-chat-message hrms-chat-message--${message.from}`}>
-              <p>{message.text}</p>
+              {message.attachments?.length > 0 && (
+                <div className="hrms-chat-message-attachments">
+                  {message.attachments.map(file =>
+                    file.type?.startsWith('image/') ? (
+                      <a
+                        key={file.id}
+                        className="hrms-chat-attachment-image"
+                        href={file.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={file.name}
+                      >
+                        <img src={file.url} alt={file.name} />
+                      </a>
+                    ) : (
+                      <a
+                        key={file.id}
+                        className="hrms-chat-attachment-file"
+                        href={file.url}
+                        download={file.name}
+                        title={file.name}
+                      >
+                        <Icon name="file" size={15} />
+                        <span>
+                          <strong>{file.name}</strong>
+                          <small>{formatFileSize(file.size)}</small>
+                        </span>
+                      </a>
+                    )
+                  )}
+                </div>
+              )}
+              {message.text ? <p>{message.text}</p> : null}
               <time>{message.time}</time>
             </div>
           ))
@@ -398,7 +493,47 @@ function ChatBox({ employee, messages, onSend, onClose }) {
         )}
       </div>
 
+      {pendingFiles.length > 0 && (
+        <div className="hrms-chat-pending" aria-label="Attachments ready to send">
+          {pendingFiles.map(file => (
+            <span key={file.id} className="hrms-chat-pending-item">
+              {file.type.startsWith('image/') ? (
+                <img className="hrms-chat-pending-thumb" src={file.url} alt="" />
+              ) : (
+                <Icon name="file" size={14} />
+              )}
+              <span className="hrms-chat-pending-name" title={file.name}>{file.name}</span>
+              <button
+                type="button"
+                onClick={() => removePending(file.id)}
+                aria-label={`Remove ${file.name}`}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
       <form className="hrms-chat-form" onSubmit={submit}>
+        <input
+          ref={fileInputRef}
+          className="hrms-chat-file-input"
+          type="file"
+          multiple
+          onChange={handleFiles}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+        <button
+          className="hrms-chat-attach"
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          aria-label="Attach files"
+          title="Attach files"
+        >
+          <Icon name="paperclip" size={18} />
+        </button>
         <input
           ref={inputRef}
           type="text"
@@ -408,7 +543,12 @@ function ChatBox({ employee, messages, onSend, onClose }) {
           aria-label="Message"
           maxLength={500}
         />
-        <button className="hrms-chat-send" type="submit" disabled={!draft.trim()} aria-label="Send message">
+        <button
+          className="hrms-chat-send"
+          type="submit"
+          disabled={!draft.trim() && pendingFiles.length === 0}
+          aria-label="Send message"
+        >
           <Icon name="send" size={17} />
         </button>
       </form>
@@ -496,7 +636,9 @@ function EmployeeDetails({ employee, showPersonal, onClose }) {
  * Optional callbacks:
  * - onAddEmployee(): open the application's existing employee creation flow.
  * - onEditEmployee(employee): open the application's existing edit flow.
- * - onSendMessage(employee, text): called when a chat message is sent (connect to your backend).
+ * - onSendMessage(employee, text, attachments): called when a chat message is
+ *   sent (connect to your backend). `attachments` is an array of
+ *   { id, name, size, type, url, file } where `file` is the original File.
  */
 export default function Employees({
   role: viewerRole,
@@ -570,7 +712,7 @@ export default function Employees({
     {
       id: 'total', label: 'Total Staff',
       value: stats.total,
-      note: 'Employee records',
+      // note: 'Employee records',
       icon: 'users',
       tone: 'blue',
     },
@@ -585,7 +727,7 @@ export default function Employees({
       id: 'onLeave', label: 'On Leave',
       value: stats.onLeave,
       percentage: percentage(stats.onLeave, stats.total),
-      icon: 'leave',
+      icon: 'wind',
       tone: 'orange',
     },
     {
@@ -679,19 +821,20 @@ export default function Employees({
     setChatEmployee(current => (current?.id === employee.id ? null : employee))
   }
 
-  function sendMessage(employee, text) {
+  function sendMessage(employee, text, attachments = []) {
     if (!access.can('chat')) return
     const message = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       from: 'me',
       text,
+      attachments,
       time: new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }),
     }
     setChats(previous => ({
       ...previous,
       [employee.id]: [...(previous[employee.id] || []), message],
     }))
-    if (onSendMessage) onSendMessage(employee.raw, text)
+    if (onSendMessage) onSendMessage(employee.raw, text, attachments)
   }
 
   function handleAddEmployee() {
@@ -733,10 +876,12 @@ export default function Employees({
   })()
 
   // Every possible column lives here. A role picks and orders them via access.columns.
+  // Widths are intentionally compact so the table fits on desktop without a
+  // horizontal scrollbar. If the role's RBAC config overrides a width it wins.
   const COLUMNS = {
-    sr: { label: 'Sr. No.', w: 72, center: true, tdClass: 'hrms-employee-sr-cell', cell: (e, i) => i + 1 },
+    sr: { label: 'Sr. No.', w: 56, center: true, tdClass: 'hrms-employee-sr-cell', cell: (e, i) => i + 1 },
     employee: {
-      label: 'Employee', w: 180,
+      label: 'Employee', w: 164,
       cell: e => (
         <div className="hrms-employee-person">
           <Avatar employee={e} />
@@ -744,24 +889,37 @@ export default function Employees({
         </div>
       ),
     },
-    contact: {
-      label: 'Business Contact', w: 300,
-      tdClass: e => `hrms-employee-contact-cell${e.email && e.phone ? ' hrms-employee-contact-cell--split' : ''}`,
-      cell: e => <BusinessContact email={e.email} phone={e.phone} />,
+    email: {
+      label: 'Email', w: 140,
+      cell: e => e.email ? (
+        <a className="hrms-employee-contact-item" href={`mailto:${e.email}`} title={e.email}>
+          <Icon name="mail" size={14} />
+          <span>{e.email}</span>
+        </a>
+      ) : DASH,
     },
-    designation: { label: 'Designation', w: 125, center: true, cell: e => e.role || DASH },
-    department: { label: 'Department', w: 118, center: true, cell: e => e.department || DASH },
-    joining: { label: 'Joining Date', w: 118, center: true, cell: e => formatDate(e.joiningDate) },
-    agents: { label: 'No. of Agents Handling', w: 150, center: true, cell: e => agentsHandledBy(e.id) },
-    enrolments: { label: 'Enrollments This Month', w: 170, center: true, cell: e => enrolmentsThisMonth(e.id) },
+    phone: {
+      label: 'Phone Number', w: 124,
+      cell: e => e.phone ? (
+        <a className="hrms-employee-contact-item hrms-employee-contact-phone" href={`tel:${e.phone}`} title={e.phone}>
+          <Icon name="phone" size={14} />
+          <span>{e.phone}</span>
+        </a>
+      ) : DASH,
+    },
+    designation: { label: 'Designation', w: 110, center: true, cell: e => e.role || DASH },
+    department: { label: 'Department', w: 104, center: true, cell: e => e.department || DASH },
+    joining: { label: 'Joining Date', w: 104, center: true, cell: e => formatDate(e.joiningDate) },
+    agents: { label: 'No. of Agents Handling', w: 118, center: true, cell: e => agentsHandledBy(e.id) },
+    enrolments: { label: 'Enrollments This Month', w: 136, center: true, cell: e => enrolmentsThisMonth(e.id) },
     status: {
-      label: 'Status', w: 138, center: true, tdClass: 'hrms-employee-status-cell',
+      label: 'Status', w: 116, center: true, tdClass: 'hrms-employee-status-cell',
       cell: e => (
         <span className={`hrms-employee-status hrms-employee-status--${statusClass(e.status)}`}>{e.status}</span>
       ),
     },
     performance: {
-      label: 'Performance', w: 130, center: true,
+      label: 'Performance', w: 116, center: true,
       cell: e => (
         <div className="hrms-employee-perf-actions">
           {access.can('viewPerformance') && (
@@ -790,7 +948,7 @@ export default function Employees({
       ),
     },
     chat: {
-      label: 'Chat', w: 60, center: true, tdClass: 'hrms-employee-chat-cell',
+      label: 'Chat', w: 52, center: true, tdClass: 'hrms-employee-chat-cell',
       cell: e => (
         <button
           className={`hrms-employee-icon-button${chatEmployee?.id === e.id ? ' is-active' : ''}`}
@@ -805,7 +963,7 @@ export default function Employees({
       ),
     },
     actions: {
-      label: 'Actions', w: 92, center: true, tdClass: 'hrms-employee-actions-cell',
+      label: 'Actions', w: 82, center: true, tdClass: 'hrms-employee-actions-cell',
       cell: e => (
         <>
           {access.can('view') && (

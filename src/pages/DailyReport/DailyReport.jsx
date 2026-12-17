@@ -18,7 +18,7 @@ export default function DailyReport({ role }) {
       {access.can('fill') && employeeId && (
         <>
           <DailyReportForm employeeId={employeeId} />
-          <Panel title="My past reports"><DailyReportHistory employeeId={employeeId} /></Panel>
+          <Panel title="My past reports"><DailyReportHistory employeeId={employeeId} ownView /></Panel>
         </>
       )}
       {access.can('viewTeam') && (
@@ -27,4 +27,3 @@ export default function DailyReport({ role }) {
     </>
   )
 }
-
