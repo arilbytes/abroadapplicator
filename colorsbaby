@@ -165,3 +165,11 @@ dailyReportSchema.js : Commented the DSA metrics which sir told me, now for the 
 
 For the manager and employee's view I want to move these input fields (which were in the reports panel for the employee's view) for every manager/employee before clicking on the logout button in the attendance (make it unclickable) 1)B2C Target Achieved(Yes/No), If No, then exlain : 2)B2B Target Achieved(Yes/No), If No, then explain: 3) Tried anything new to enhance anything(Yes/No), If yes, explain : 4) Major Challenges/Issues (Brief) : 5) Additional Notes & Recommendations (Optional) : 
 
+
+<div>
+
+Currently the chatbox pop-up modal is taking up the entire screen, I want it to open it with the same height, width and style as the reports and sales pop-up modal is opening along with that I want these additions/changes in the chat box : 1) Current status of the employee : Active, Onbreak, Logged out beside the name of the employee in capsule ui 2) Currently the designation is below the name of the employee, I want it this way "Name , span tag of designation" Employee name first then designation after the little comma 
+
+I want these addition/changes in the current chatbox while preserving the current ui 
+1) Add chat theme background wallpaper with some abstract shapes blue(with goes perfectly with current ui) corporate style illustrations with very low opacity so that the chat theme design doesn't look flat white (solid) as it is at the part where it says "No messages yet. Start the conversation"
+2) Move the attachment button beside the send button

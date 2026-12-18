@@ -82,14 +82,12 @@
 }
 
 .hrms-employee-kpi-section {
-  --emp-kpi-columns: var(--emp-kpi-desktop, 6);          /* cards per line */
+  --emp-kpi-columns: var(--emp-kpi-desktop, 6);
   display: grid;
   grid-template-columns: repeat(var(--emp-kpi-columns), minmax(0, 1fr));
   gap: 14px;
 }
 
-/* The primary and secondary groups are merged into the section grid above,
-   so all 12 cards flow 6 per line (2 lines) in their original order. */
 .hrms-employee-kpi-grid {
   display: contents;
 }
@@ -115,8 +113,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  color: #1748c8;        /* dark blue icon */
-  background: #e5edff;   /* sky blue square */
+  color: #1748c8;
+  background: #e5edff;
 }
 
 .hrms-employee-kpi-content {
@@ -174,44 +172,6 @@
   background: #e5edff;
 }
 
-/* .hrms-employee-kpi--green .hrms-employee-kpi-icon {
-  color: #07874b;
-  background: #dff5e9;
-}
-
-.hrms-employee-kpi--orange .hrms-employee-kpi-icon {
-  color: #e9820a;
-  background: #fff0d9;
-}
-
-.hrms-employee-kpi--red .hrms-employee-kpi-icon {
-  color: #d51e3d;
-  background: #ffe4e9;
-}
-
-.hrms-employee-kpi--purple .hrms-employee-kpi-icon {
-  color: #7552bd;
-  background: #eee8ff;
-}
-
-.hrms-employee-kpi--amber .hrms-employee-kpi-icon {
-  color: #b77908;
-  background: #fff2d6;
-}
-
-.hrms-employee-kpi--teal .hrms-employee-kpi-icon {
-  color: #078b91;
-  background: #def6f4;
-}
-
-.hrms-employee-kpi--indigo .hrms-employee-kpi-icon {
-  color: #3f4fc4;
-  background: #e8ebff;
-} */
-
-/* Filter bar: one clean row of dropdowns with the list/grid toggle on the right.
-   NOTE: global.css styles every <label> as a column flex box with bold 12px text,
-   so the labels below reset that. */
 .hrms-employee-toolbar {
   display: flex;
   align-items: center;
@@ -326,8 +286,6 @@
 
 /* ==================================================================
    Employee table — same visual language as the Sales Entries table
-   (navy header, zebra body, thin light text, column dividers).
-   Tokens mirror the --sp-* tokens in SalesPanel.css.
    ================================================================== */
 .hrms-employee-table-card {
   --emp-head-size: 12px;
@@ -336,7 +294,7 @@
   --emp-head-color: var(--white, #fff);
   --emp-head-divider: rgba(255, 255, 255, 0.18);
   --emp-head-leading: 1.2;
-  --emp-head-pad-y: 13px;      /* header height = this x2 + one 12px/1.2 text line (same as Sales .sp-entries-table th) */
+  --emp-head-pad-y: 13px;
 
   --emp-cell-size: 12px;
   --emp-cell-weight: 300;
@@ -349,7 +307,7 @@
   --emp-cell-pad-y: 11px;
   --emp-cell-pad-x: 10px;
 
-  --emp-phone-col: 132px;       /* width of the phone half of Business Contact */
+  --emp-phone-col: 132px;
 
   --emp-col-border: color-mix(in srgb, var(--line, #dce3f7) 65%, transparent);
 
@@ -372,7 +330,7 @@
 
 .hrms-employee-table {
   width: 100%;
-  min-width: 960px;            /* lowered from 1203px so the table fits desktop without a horizontal scrollbar */
+  min-width: 960px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -383,7 +341,6 @@
   line-height: var(--emp-cell-leading);
 }
 
-/* --- Header row: navy fill, white heavy uppercase text ------------ */
 .hrms-employee-table thead th {
   height: auto;
   padding: var(--emp-head-pad-y) var(--emp-cell-pad-x);
@@ -398,14 +355,13 @@
   line-height: var(--emp-head-leading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  white-space: normal;         /* headers wrap only when a column is narrow */
+  white-space: normal;
 }
 
 .hrms-employee-table thead th:last-child {
   border-right: 0;
 }
 
-/* --- Body cells: thin, uniform, striped ---------------------------- */
 .hrms-employee-table tbody td,
 .hrms-employee-table tbody td * {
   font-weight: var(--emp-cell-weight);
@@ -441,14 +397,10 @@
   border-bottom: 0;
 }
 
-/* --- Centred body columns (set per column from the registry) --- */
 .hrms-employee-table tbody td.col-center {
   text-align: center;
 }
 
-/* Column widths are set inline from the column registry in Employees.jsx. */
-
-/* --- Sr. No. — muted, thin ----------------------------------------- */
 .hrms-employee-sr-heading,
 .hrms-employee-sr-cell {
   text-align: center !important;
@@ -515,8 +467,6 @@
   font-weight: 600;
 }
 
-/* Divider between email and phone: same colour as the other column lines,
-   full cell height, body rows only (the header cell is not split). */
 .hrms-employee-table .col-email .hrms-employee-contact-item,
 .hrms-employee-table .col-phone .hrms-employee-contact-item {
   display: flex;
@@ -524,7 +474,6 @@
   min-width: 0;
 }
 
-/* Email links must never push the column wider than its registry width. */
 .hrms-employee-table .col-email .hrms-employee-contact-item > span {
   min-width: 0;
   max-width: 100%;
@@ -533,8 +482,6 @@
   white-space: nowrap;
 }
 
-/* FIX: phone column — the number may shrink and ellipsis instead of
-   overflowing the fixed-width cell on narrow viewports. */
 .hrms-employee-table tbody td.col-phone {
   overflow: hidden;
 }
@@ -562,10 +509,6 @@
   pointer-events: none;
 }
 
-
-
-/* Business contact: email first, phone right after it, one line.
-   The email shrinks with an ellipsis; the phone is never cut. */
 .hrms-employee-contact {
   min-width: 0;
   display: flex;
@@ -591,7 +534,6 @@
   flex: 1 1 auto;
 }
 
-/* FIX: phone can shrink (0 1 auto) so it ellipsises in narrow columns. */
 .hrms-employee-contact-phone {
   flex: 0 1 auto;
   min-width: 0;
@@ -603,10 +545,6 @@
   text-overflow: ellipsis;
 }
 
-/* FIX: removed the old `.hrms-employee-contact-phone > span { overflow: visible }`
-   override — it was what let the number spill out of its cell. The base
-   `.hrms-employee-contact-item > span` rule above now handles it. */
-
 .hrms-employee-contact-item svg {
   flex: none;
   color: var(--primary, #1647c8);
@@ -617,18 +555,12 @@
   text-decoration: underline;
 }
 
-/* Status capsule: same height, min-width, padding and radius for every
-   status; centred in its cell. Only the colour modifiers differ. */
 .hrms-employee-status-heading,
 .hrms-employee-table tbody td.hrms-employee-status-cell {
   text-align: center !important;
-  /* FIX: clip anything that tries to poke past the fixed column width. */
   overflow: hidden;
 }
 
-/* FIX: min-width was a hard 100px, which exceeded the 96px content box of
-   the 116px status column. min(100px, 100%) keeps the uniform look when
-   there is room and shrinks to fit the cell when there isn't. */
 .hrms-employee-status {
   box-sizing: border-box;
   display: inline-flex;
@@ -709,8 +641,6 @@
   background: #edf2ff;
 }
 
-/* Inside the table the controls follow the Sales table buttons:
-   white, primary outline, 6px radius, filled on hover. */
 .hrms-employee-table .hrms-employee-icon-button {
   width: 30px;
   height: 30px;
@@ -778,7 +708,6 @@
   text-align: center;
 }
 
-/* Chat column */
 .hrms-employee-chat-heading,
 .hrms-employee-chat-cell {
   text-align: center !important;
@@ -791,67 +720,106 @@
   background: var(--primary, #1647c8);
 }
 
-/* Chat window: fills the screen area to the right of the sidebar */
-.hrms-chat {
+/* ==================================================================
+   Chat modal – matches Sales/Reports modal dimensions and styling
+   ================================================================== */
+.hrms-chat-backdrop {
   position: fixed;
-  z-index: 900;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: var(--sidebar-width, 260px);
-  margin: 0;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
+  z-index: 950;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 22, 48, .5);
+}
+
+.hrms-chat {
+  width: min(1280px, 100%);
+  height: min(90vh, 900px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: none;
-  border-radius: 0;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 14px;
   background: #fff;
-  box-shadow: none;
+  box-shadow: 0 18px 55px rgba(10, 25, 63, .3);
 }
 
 .hrms-chat-header {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 13px;
+  gap: 14px;
+  padding: 16px 22px;
   color: #fff;
   background: var(--navy, #101936);
 }
 
 .hrms-chat-header .hrms-employee-avatar {
-  width: 36px;
-  height: 36px;
-  flex-basis: 36px;
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
 }
 
-.hrms-chat-title {
+.hrms-chat-identity {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
-.hrms-chat-title strong {
+.hrms-chat-name {
   overflow: hidden;
   color: #fff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.hrms-chat-title span {
+.hrms-chat-designation {
   overflow: hidden;
   color: rgba(255, 255, 255, .72);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.hrms-chat-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hrms-chat-status--active {
+  color: #08783e;
+  background: #def5e9;
+}
+
+.hrms-chat-status--on-break {
+  color: #9a6411;
+  background: #fff1d8;
+}
+
+.hrms-chat-status--logged-out {
+  color: #5d6882;
+  background: #edf0f7;
+}
+
+.hrms-chat-status--neutral {
+  color: #5d6882;
+  background: #edf0f7;
 }
 
 .hrms-chat-header .hrms-employee-icon-button {
@@ -867,6 +835,9 @@
   background: rgba(255, 255, 255, .26);
 }
 
+/* Corporate wallpaper – soft blue glows plus a tiled set of abstract shapes
+   (rings, rotated squares, waves, triangle, diamond, dots, plus marks) drawn
+   in the primary blue at very low opacity. Scrolls with the content. */
 .hrms-chat-messages {
   flex: 1;
   min-height: 0;
@@ -875,7 +846,16 @@
   gap: 8px;
   overflow-y: auto;
   padding: 14px;
-  background: #f5f7ff;
+  background-color: #f5f7ff;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(22, 71, 200, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(22, 71, 200, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(22, 71, 200, 0.025) 0%, transparent 60%),
+    linear-gradient(135deg, rgba(22, 71, 200, 0.025) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='440' viewBox='0 0 440 440' fill='none'%3E%3Cg stroke='%231647c8' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' opacity='.09'%3E%3Ccircle cx='72' cy='72' r='38'/%3E%3Ccircle cx='72' cy='72' r='22'/%3E%3Crect x='262' y='34' width='76' height='76' rx='18' transform='rotate(18 300 72)'/%3E%3Crect x='282' y='54' width='36' height='36' rx='9' transform='rotate(18 300 72)'/%3E%3Cpath d='M28 262q41-42 82 0t82 0 82 0'/%3E%3Cpath d='M28 284q41-42 82 0t82 0 82 0'/%3E%3Cpath d='M28 306q41-42 82 0t82 0 82 0'/%3E%3Cpath d='M352 232l44 76h-88z'/%3E%3Cpath d='M170 392l32-32 32 32-32 32z'/%3E%3Cpath d='M390 150v22M379 161h22'/%3E%3Cpath d='M150 170v22M139 181h22'/%3E%3Cpath d='M40 392v22M29 403h22'/%3E%3C/g%3E%3Cg fill='%231647c8' stroke='none'%3E%3Ccircle cx='210' cy='120' r='2.2' opacity='.1'/%3E%3Ccircle cx='228' cy='120' r='2.2' opacity='.1'/%3E%3Ccircle cx='246' cy='120' r='2.2' opacity='.1'/%3E%3Ccircle cx='210' cy='138' r='2.2' opacity='.1'/%3E%3Ccircle cx='228' cy='138' r='2.2' opacity='.1'/%3E%3Ccircle cx='246' cy='138' r='2.2' opacity='.1'/%3E%3Ccircle cx='210' cy='156' r='2.2' opacity='.1'/%3E%3Ccircle cx='228' cy='156' r='2.2' opacity='.1'/%3E%3Ccircle cx='246' cy='156' r='2.2' opacity='.1'/%3E%3Ccircle cx='392' cy='392' r='28' opacity='.045'/%3E%3Ccircle cx='96' cy='168' r='14' opacity='.04'/%3E%3Crect x='24' y='200' width='28' height='28' rx='7' opacity='.04'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 440px 440px;
+  background-attachment: scroll;
 }
 
 .hrms-chat-empty {
@@ -923,7 +903,6 @@
   background: #fff;
 }
 
-/* --- Attachments inside a sent/received message ------------------- */
 .hrms-chat-message-attachments {
   display: flex;
   flex-direction: column;
@@ -989,7 +968,6 @@
   opacity: .75;
 }
 
-/* --- Pending attachments strip (above the input) ------------------ */
 .hrms-chat-pending {
   flex: none;
   display: flex;
@@ -1063,11 +1041,11 @@
   background: #fff;
 }
 
-/* Hide the real file input; the paperclip button clicks it. */
 .hrms-chat-file-input {
   display: none;
 }
 
+/* Attach button now sits right beside the send button */
 .hrms-chat-attach {
   flex: none;
   width: 38px;
@@ -1363,7 +1341,6 @@
   .hrms-employee-select-filters {
     gap: 8px;
   }
-
 }
 
 @media (max-width: 1100px) {
@@ -1387,16 +1364,12 @@
 }
 
 @media (max-width: 600px) {
+  .hrms-chat-backdrop {
+    padding: 8px;
+  }
+
   .hrms-chat {
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: auto;
-    height: auto;
-    max-width: none;
-    max-height: none;
-    border-radius: 0;
+    height: 94vh;
   }
 
   .hrms-employees-page {
@@ -1458,9 +1431,21 @@
   .hrms-employee-detail-grid {
     grid-template-columns: 1fr;
   }
+
+  .hrms-sales-modal-backdrop {
+    padding: 8px;
+  }
+
+  .hrms-sales-modal {
+    height: 94vh;
+  }
+
+  .hrms-sales-modal-body {
+    padding: 14px;
+  }
 }
 
-/* Performance column (Manager view): compact three-line KPI summary */
+/* Performance column (Manager view) */
 .hrms-employee-perf {
   display: flex;
   flex-direction: column;
@@ -1481,7 +1466,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Performance button (Manager view) */
 .hrms-employee-perf-btn {
   align-self: center;
   margin-top: 0;
@@ -1506,7 +1490,7 @@
   font-weight: 600;
 }
 
-/* Sales panel modal: large, centred. z-index stays below the Sales call-history popup (1000). */
+/* Sales panel modal – reference implementation, untouched */
 .hrms-sales-modal-backdrop {
   position: fixed;
   z-index: 950;
@@ -1563,13 +1547,6 @@
   padding: 20px 22px 26px;
 }
 
-@media (max-width: 600px) {
-  .hrms-sales-modal-backdrop { padding: 8px; }
-  .hrms-sales-modal { height: 94vh; }
-  .hrms-sales-modal-body { padding: 14px; }
-}
-
-/* Sales + Reports buttons side by side in the Performance column */
 .hrms-employee-perf-actions {
   display: flex;
   flex-wrap: wrap;

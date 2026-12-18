@@ -1,4 +1,3 @@
-// Employees.jsx
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './Employees.css'
 import {
@@ -35,7 +34,6 @@ const ICON_PATHS = {
       <path d="M8 21h8" />
     </>
   ),
-  // Lucide <Wind /> — used for the "On Leave" KPI card.
   wind: (
     <>
       <path d="M12.8 19.6A2 2 0 1 0 14 16H2" />
@@ -294,6 +292,31 @@ function statusClass(status) {
   return 'neutral'
 }
 
+/* ------------------------------------------------------------------ */
+/*  Chat status helper – maps the employee's existing status to the    */
+/*  three chat-availability capsules (Active / On Break / Logged Out). */
+/* ------------------------------------------------------------------ */
+function chatStatusInfo(status) {
+  const value = cleanLabel(status)
+  if (value === 'active' || value.includes('active')) {
+    return { key: 'active', label: 'Active' }
+  }
+  if (value.includes('break') || value.includes('on break')) {
+    return { key: 'on-break', label: 'On Break' }
+  }
+  if (
+    value.includes('logged out') ||
+    value.includes('offline') ||
+    value.includes('inactive') ||
+    value.includes('leave') ||
+    value.includes('suspended') ||
+    value.includes('terminated')
+  ) {
+    return { key: 'logged-out', label: 'Logged Out' }
+  }
+  return { key: 'neutral', label: status || 'Unknown' }
+}
+
 function Avatar({ employee }) {
   return employee.avatar ? (
     <img className="hrms-employee-avatar" src={employee.avatar} alt="" />
@@ -324,12 +347,6 @@ function KpiCard({ item }) {
   )
 }
 
-/**
- * Official (business) contact only. Personal email / phone are intentionally
- * NOT rendered in the list; they live behind the eye button (EmployeeDetails).
- * Email first, phone right after it, on a single line. Long emails are
- * truncated with an ellipsis and the full address stays in the tooltip.
- */
 function BusinessContact({ email, phone }) {
   if (!email && !phone) return DASH
   return (
@@ -351,10 +368,11 @@ function BusinessContact({ email, phone }) {
 }
 
 /**
- * Small floating chat window. It is fixed to the bottom-right corner and has no
- * backdrop, so the page behind it stays visible and usable while it is open.
- * Supports attaching files (images preview inline, other files render as a
- * downloadable file chip).
+ * Chat modal – uses the same modal shell, dimensions, and backdrop as the
+ * Sales and Reports modals. The message area carries a subtle blue corporate
+ * wallpaper (abstract shapes, very low opacity). The header shows
+ * "Name, Designation" with a compact status capsule. In the composer the
+ * attach button now sits beside the send button.
  */
 function ChatBox({ employee, messages, onSend, onClose }) {
   const [draft, setDraft] = useState('')
@@ -374,7 +392,6 @@ function ChatBox({ employee, messages, onSend, onClose }) {
   useEffect(() => {
     inputRef.current?.focus()
     setDraft('')
-    // Drop any unsent attachments when switching to another employee.
     pendingRef.current.forEach(file => {
       if (file.url) URL.revokeObjectURL(file.url)
     })
@@ -403,13 +420,11 @@ function ChatBox({ employee, messages, onSend, onClose }) {
     setPendingFiles(previous => {
       const merged = [...previous, ...mapped]
       const kept = merged.slice(0, 5)
-      // Revoke object URLs for anything that overflowed the 5-file cap.
       merged.slice(5).forEach(file => {
         if (file.url) URL.revokeObjectURL(file.url)
       })
       return kept
     })
-    // Allow selecting the same file again later.
     event.target.value = ''
   }
 
@@ -430,129 +445,146 @@ function ChatBox({ employee, messages, onSend, onClose }) {
     setDraft('')
   }
 
+  const { key: statusKey, label: statusLabel } = chatStatusInfo(employee.status)
+
   return (
-    <aside className="hrms-chat" role="dialog" aria-label={`Chat with ${employee.name}`}>
-      <header className="hrms-chat-header">
-        <Avatar employee={employee} />
-        <div className="hrms-chat-title">
-          <strong>{employee.name}</strong>
-          <span>{employee.role || employee.department || employee.id}</span>
-        </div>
-        <button
-          className="hrms-employee-icon-button"
-          type="button"
-          onClick={onClose}
-          aria-label="Close chat"
-        >
-          <Icon name="close" size={16} />
-        </button>
-      </header>
-
-      <div className="hrms-chat-messages" ref={listRef} aria-live="polite">
-        {messages.length ? (
-          messages.map(message => (
-            <div key={message.id} className={`hrms-chat-message hrms-chat-message--${message.from}`}>
-              {message.attachments?.length > 0 && (
-                <div className="hrms-chat-message-attachments">
-                  {message.attachments.map(file =>
-                    file.type?.startsWith('image/') ? (
-                      <a
-                        key={file.id}
-                        className="hrms-chat-attachment-image"
-                        href={file.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={file.name}
-                      >
-                        <img src={file.url} alt={file.name} />
-                      </a>
-                    ) : (
-                      <a
-                        key={file.id}
-                        className="hrms-chat-attachment-file"
-                        href={file.url}
-                        download={file.name}
-                        title={file.name}
-                      >
-                        <Icon name="file" size={15} />
-                        <span>
-                          <strong>{file.name}</strong>
-                          <small>{formatFileSize(file.size)}</small>
-                        </span>
-                      </a>
-                    )
-                  )}
-                </div>
-              )}
-              {message.text ? <p>{message.text}</p> : null}
-              <time>{message.time}</time>
-            </div>
-          ))
-        ) : (
-          <p className="hrms-chat-empty">No messages yet. Start the conversation with {employee.name}.</p>
-        )}
-      </div>
-
-      {pendingFiles.length > 0 && (
-        <div className="hrms-chat-pending" aria-label="Attachments ready to send">
-          {pendingFiles.map(file => (
-            <span key={file.id} className="hrms-chat-pending-item">
-              {file.type.startsWith('image/') ? (
-                <img className="hrms-chat-pending-thumb" src={file.url} alt="" />
-              ) : (
-                <Icon name="file" size={14} />
-              )}
-              <span className="hrms-chat-pending-name" title={file.name}>{file.name}</span>
-              <button
-                type="button"
-                onClick={() => removePending(file.id)}
-                aria-label={`Remove ${file.name}`}
-              >
-                <Icon name="close" size={12} />
-              </button>
+    <div className="hrms-chat-backdrop" onClick={onClose}>
+      <aside
+        className="hrms-chat"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Chat with ${employee.name}`}
+        onClick={event => event.stopPropagation()}
+      >
+        <header className="hrms-chat-header">
+          <Avatar employee={employee} />
+          <div className="hrms-chat-identity">
+            <strong className="hrms-chat-name">{employee.name}</strong>
+            {(employee.role || employee.department) && (
+              <span className="hrms-chat-designation">
+                , {employee.role || employee.department}
+              </span>
+            )}
+            <span className={`hrms-chat-status hrms-chat-status--${statusKey}`}>
+              {statusLabel}
             </span>
-          ))}
-        </div>
-      )}
+          </div>
+          <button
+            className="hrms-employee-icon-button"
+            type="button"
+            onClick={onClose}
+            aria-label="Close chat"
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </header>
 
-      <form className="hrms-chat-form" onSubmit={submit}>
-        <input
-          ref={fileInputRef}
-          className="hrms-chat-file-input"
-          type="file"
-          multiple
-          onChange={handleFiles}
-          tabIndex={-1}
-          aria-hidden="true"
-        />
-        <button
-          className="hrms-chat-attach"
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          aria-label="Attach files"
-          title="Attach files"
-        >
-          <Icon name="paperclip" size={18} />
-        </button>
-        <input
-          ref={inputRef}
-          type="text"
-          value={draft}
-          onChange={event => setDraft(event.target.value)}
-          placeholder="Type a message..."
-          aria-label="Message"
-          maxLength={500}
-        />
-        <button
-          className="hrms-chat-send"
-          type="submit"
-          disabled={!draft.trim() && pendingFiles.length === 0}
-          aria-label="Send message"
-        >
-          <Icon name="send" size={17} />
-        </button>
-      </form>
-    </aside>
+        <div className="hrms-chat-messages" ref={listRef} aria-live="polite">
+          {messages.length ? (
+            messages.map(message => (
+              <div key={message.id} className={`hrms-chat-message hrms-chat-message--${message.from}`}>
+                {message.attachments?.length > 0 && (
+                  <div className="hrms-chat-message-attachments">
+                    {message.attachments.map(file =>
+                      file.type?.startsWith('image/') ? (
+                        <a
+                          key={file.id}
+                          className="hrms-chat-attachment-image"
+                          href={file.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={file.name}
+                        >
+                          <img src={file.url} alt={file.name} />
+                        </a>
+                      ) : (
+                        <a
+                          key={file.id}
+                          className="hrms-chat-attachment-file"
+                          href={file.url}
+                          download={file.name}
+                          title={file.name}
+                        >
+                          <Icon name="file" size={15} />
+                          <span>
+                            <strong>{file.name}</strong>
+                            <small>{formatFileSize(file.size)}</small>
+                          </span>
+                        </a>
+                      )
+                    )}
+                  </div>
+                )}
+                {message.text ? <p>{message.text}</p> : null}
+                <time>{message.time}</time>
+              </div>
+            ))
+          ) : (
+            <p className="hrms-chat-empty">No messages yet. Start the conversation with {employee.name}.</p>
+          )}
+        </div>
+
+        {pendingFiles.length > 0 && (
+          <div className="hrms-chat-pending" aria-label="Attachments ready to send">
+            {pendingFiles.map(file => (
+              <span key={file.id} className="hrms-chat-pending-item">
+                {file.type.startsWith('image/') ? (
+                  <img className="hrms-chat-pending-thumb" src={file.url} alt="" />
+                ) : (
+                  <Icon name="file" size={14} />
+                )}
+                <span className="hrms-chat-pending-name" title={file.name}>{file.name}</span>
+                <button
+                  type="button"
+                  onClick={() => removePending(file.id)}
+                  aria-label={`Remove ${file.name}`}
+                >
+                  <Icon name="close" size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+
+        <form className="hrms-chat-form" onSubmit={submit}>
+          <input
+            ref={fileInputRef}
+            className="hrms-chat-file-input"
+            type="file"
+            multiple
+            onChange={handleFiles}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+          <input
+            ref={inputRef}
+            type="text"
+            value={draft}
+            onChange={event => setDraft(event.target.value)}
+            placeholder="Type a message..."
+            aria-label="Message"
+            maxLength={500}
+          />
+          <button
+            className="hrms-chat-attach"
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            aria-label="Attach files"
+            title="Attach files"
+          >
+            <Icon name="paperclip" size={18} />
+          </button>
+          <button
+            className="hrms-chat-send"
+            type="submit"
+            disabled={!draft.trim() && pendingFiles.length === 0}
+            aria-label="Send message"
+          >
+            <Icon name="send" size={17} />
+          </button>
+        </form>
+      </aside>
+    </div>
   )
 }
 
@@ -627,19 +659,6 @@ function EmployeeDetails({ employee, showPersonal, onClose }) {
   )
 }
 
-/**
- * HRMS employee directory.
- *
- * `employees` is optional. When supplied by the parent/API, it replaces the
- * sample EMPLOYEE_STATUS records from src/data/hrms.js.
- *
- * Optional callbacks:
- * - onAddEmployee(): open the application's existing employee creation flow.
- * - onEditEmployee(employee): open the application's existing edit flow.
- * - onSendMessage(employee, text, attachments): called when a chat message is
- *   sent (connect to your backend). `attachments` is an array of
- *   { id, name, size, type, url, file } where `file` is the original File.
- */
 export default function Employees({
   role: viewerRole,
   employees: employeeRecords,
@@ -712,7 +731,6 @@ export default function Employees({
     {
       id: 'total', label: 'Total Staff',
       value: stats.total,
-      // note: 'Employee records',
       icon: 'users',
       tone: 'blue',
     },
@@ -750,7 +768,6 @@ export default function Employees({
     { id: 'onboarding', label: 'Onboarding Employee', value: stats.onboarding, icon: 'userPlus', tone: 'indigo' },
   ]
 
-  // Order and visibility come from RBAC, not from this component.
   const cardById = Object.fromEntries([...primaryCards, ...secondaryCards].map(card => [card.id, card]))
   const visibleCards = access.kpis
     .map(id => cardById[id] && { ...cardById[id], label: access.kpiLabels[id] ?? cardById[id].label })
@@ -875,9 +892,6 @@ export default function Employees({
     )
   })()
 
-  // Every possible column lives here. A role picks and orders them via access.columns.
-  // Widths are intentionally compact so the table fits on desktop without a
-  // horizontal scrollbar. If the role's RBAC config overrides a width it wins.
   const COLUMNS = {
     sr: { label: 'Sr. No.', w: 56, center: true, tdClass: 'hrms-employee-sr-cell', cell: (e, i) => i + 1 },
     employee: {
