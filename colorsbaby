@@ -173,3 +173,7 @@ Currently the chatbox pop-up modal is taking up the entire screen, I want it to 
 I want these addition/changes in the current chatbox while preserving the current ui 
 1) Add chat theme background wallpaper with some abstract shapes blue(with goes perfectly with current ui) corporate style illustrations with very low opacity so that the chat theme design doesn't look flat white (solid) as it is at the part where it says "No messages yet. Start the conversation"
 2) Move the attachment button beside the send button
+
+
+<div>
+decrease the size of the logo to 30%, decrease the spacing between logos to 40%, change the angle from 120 degree to 90 
