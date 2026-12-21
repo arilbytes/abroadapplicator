@@ -3,6 +3,8 @@ import './Employees.css'
 import {
   EMPLOYEE_STATUS as DEFAULT_EMPLOYEES,
   EMPLOYEE_STATUSES,
+  BRANCHES,
+  BRANCH_MANAGERS,
 } from '../../data/hrms'
 import { getAccess } from '../../rbac/permissions'
 import { agentsHandledBy, enrolmentsThisMonth } from '../../selectors/employeePerformance'
@@ -588,6 +590,87 @@ function ChatBox({ employee, messages, onSend, onClose }) {
   )
 }
 
+function BranchNav({ employees, value, onChange, onView }) {
+  const [openBranch, setOpenBranch] = useState(null)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!openBranch) return
+    const down = e => { if (!ref.current?.contains(e.target)) setOpenBranch(null) }
+    const key = e => { if (e.key === 'Escape') setOpenBranch(null) }
+    document.addEventListener('mousedown', down)
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('mousedown', down)
+      document.removeEventListener('keydown', key)
+    }
+  }, [openBranch])
+
+  const pick = (branch, manager = '') => { onChange({ branch, manager }); setOpenBranch(null) }
+
+  return (
+    <nav className="hrms-branch-nav" ref={ref} aria-label="Branches">
+      <button
+        type="button"
+        className={'hrms-branch-tab' + (value.branch === 'All' ? ' is-active' : '')}
+        onClick={() => pick('All')}
+      >
+        All Branches ({employees.length})
+      </button>
+
+      {BRANCHES.map(branch => {
+        const inBranch = employees.filter(e => e.office === branch)
+        return (
+          <div className="hrms-branch-item" key={branch}>
+            <button
+              type="button"
+              className={'hrms-branch-tab' + (value.branch === branch ? ' is-active' : '')}
+              aria-haspopup="true"
+              aria-expanded={openBranch === branch}
+              onClick={() => setOpenBranch(openBranch === branch ? null : branch)}
+            >
+              {branch} ({inBranch.length}) <span aria-hidden="true">▾</span>
+            </button>
+
+            {openBranch === branch && (
+              <div className="hrms-branch-menu" role="menu">
+                <button type="button" className="hrms-branch-all" onClick={() => pick(branch)}>
+                  All employees in {branch}
+                </button>
+                {BRANCH_MANAGERS.filter(m => m.branch === branch).map(m => {
+                  const team = inBranch.filter(e => e.reportingTo === m.name)
+                  return (
+                    <div className="hrms-branch-manager" key={m.id}>
+                      <button
+                        type="button"
+                        className={'hrms-branch-manager-btn' + (value.manager === m.name && value.branch === branch ? ' is-active' : '')}
+                        onClick={() => pick(branch, m.name)}
+                      >
+                        <strong>{m.name}</strong>
+                        <span>{team.length} {team.length === 1 ? 'member' : 'members'}</span>
+                      </button>
+                      <ul>
+                        {team.map(e => (
+                          <li key={e.id}>
+                            <button type="button" onClick={() => { onView(e); setOpenBranch(null) }}>
+                              {e.name}<small>{e.role}</small>
+                            </button>
+                          </li>
+                        ))}
+                        {!team.length && <li className="hrms-branch-empty">No employees yet</li>}
+                      </ul>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
 function FilterSelect({ label, allLabel, value, options, onChange }) {
   return (
     <label className="hrms-employee-select-wrap">
@@ -683,6 +766,7 @@ export default function Employees({
   const [chats, setChats] = useState({})
   const [salesEmployee, setSalesEmployee] = useState(null)
   const [reportsEmployee, setReportsEmployee] = useState(null)
+  const [branchSel, setBranchSel] = useState({ branch: 'All', manager: '' })
 
   const sourceRecords = Array.isArray(employeeRecords)
     ? employeeRecords
@@ -811,15 +895,20 @@ export default function Employees({
         filters.role === 'All Roles' || employee.role === filters.role
       const matchesStatus =
         filters.status === 'All Status' || employee.status === filters.status
+      const matchesBranch =
+        !access.branchNav ||
+        ((branchSel.branch === 'All' || employee.office === branchSel.branch) &&
+          (!branchSel.manager || employee.reportingTo === branchSel.manager))
 
       return (
         matchesDepartment &&
         matchesOffice &&
         matchesRole &&
-        matchesStatus
+        matchesStatus &&
+        matchesBranch
       )
     })
-  }, [employees, filters])
+  }, [employees, filters, branchSel, access.branchNav])
 
   const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
@@ -829,6 +918,11 @@ export default function Employees({
   const lastVisible = Math.min(pageStart + PAGE_SIZE, filteredEmployees.length)
   function updateFilter(key, value) {
     setFilters(previous => ({ ...previous, [key]: value }))
+    setCurrentPage(1)
+  }
+
+  function updateBranch(next) {
+    setBranchSel(next)
     setCurrentPage(1)
   }
 
@@ -1063,8 +1157,20 @@ export default function Employees({
         </section>
       )}
 
+      {access.branchNav && (
+        <BranchNav
+          employees={employees}
+          value={branchSel}
+          onChange={updateBranch}
+          onView={setActiveEmployee}
+        />
+      )}
+
       <section className="hrms-employee-toolbar" aria-label="Employee filters">
-        <div className="hrms-employee-select-filters">
+        <div
+          className="hrms-employee-select-filters"
+          style={access.branchNav ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } : undefined}
+        >
           <FilterSelect
             label="Filter by department"
             allLabel="All Departments"
@@ -1072,20 +1178,24 @@ export default function Employees({
             options={departments}
             onChange={value => updateFilter('department', value)}
           />
-          <FilterSelect
-            label="Filter by office"
-            allLabel="All Offices"
-            value={filters.office}
-            options={offices}
-            onChange={value => updateFilter('office', value)}
-          />
-          <FilterSelect
-            label="Filter by role"
-            allLabel="All Roles"
-            value={filters.role}
-            options={roles}
-            onChange={value => updateFilter('role', value)}
-          />
+          {!access.branchNav && (
+            <FilterSelect
+              label="Filter by office"
+              allLabel="All Offices"
+              value={filters.office}
+              options={offices}
+              onChange={value => updateFilter('office', value)}
+            />
+          )}
+          {!access.branchNav && (
+            <FilterSelect
+              label="Filter by role"
+              allLabel="All Roles"
+              value={filters.role}
+              options={roles}
+              onChange={value => updateFilter('role', value)}
+            />
+          )}
           <FilterSelect
             label="Filter by status"
             allLabel="All Status"

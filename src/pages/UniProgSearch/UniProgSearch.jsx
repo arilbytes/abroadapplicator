@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './UniProgSearch.css'
-import { Panel } from '../../components'
 import AdvancedFilters from './AdvancedFilters'
+import SearchResults from './SearchResults'
 import { INTAKES, NATIONALITIES, STATES_BY_NATIONALITY } from '../../data/uniprog'
 
 const ICONS = {
@@ -36,7 +36,6 @@ export default function UniProgSearch() {
   const set = (key, value) => setF(prev => ({ ...prev, [key]: value, ...(key === 'nationality' ? { state: '' } : {}) }))
   const states = STATES_BY_NATIONALITY[f.nationality] || []
   const submit = e => { e.preventDefault(); setSearched({ ...f }) }
-  const chips = searched ? Object.values(searched).filter(Boolean) : []
 
   return (
     <>
@@ -66,12 +65,7 @@ export default function UniProgSearch() {
         <AdvancedFilters />
       </div>
 
-      {searched && (
-        <Panel title="Search results">
-          {chips.length > 0 && <div className="us-chips">{chips.map(c => <span key={c} className="pill">{c}</span>)}</div>}
-          <p className="muted small">No programs to show yet. Results will appear here once the university database is connected.</p>
-        </Panel>
-      )}
+      {searched && <SearchResults criteria={searched} />}
     </>
   )
 }

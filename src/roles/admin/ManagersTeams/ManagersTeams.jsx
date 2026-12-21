@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import ListPage from '../../../pages/ListPage/ListPage'
+import Employees from '../../../pages/Employees/Employees'
 import Attendance from '../Attendance/Attendance'
 
-export default function ManagersTeams() {
+export default function ManagersTeams({ role }) {
   const [tab, setTab] = useState('team')
   return (
     <>
@@ -11,7 +11,7 @@ export default function ManagersTeams() {
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
         ))}
       </div>
-      {tab === 'team' ? <ListPage name="Managers & Teams" /> : <Attendance />}
+      {tab === 'team' ? <Employees role={role} /> : <Attendance />}
     </>
   )
 }

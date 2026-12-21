@@ -1555,3 +1555,24 @@
   justify-content: center;
   gap: 6px;
 }
+
+
+/* Branch nav (HRMS Admin) */
+.hrms-branch-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.hrms-branch-item{position:relative}
+.hrms-branch-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line,#dce3f7);border-radius:9px;background:var(--white,#fff);color:var(--navy,#101936);font:inherit;font-size:13px;font-weight:600}
+.hrms-branch-tab:hover{border-color:var(--primary,#1647c8)}
+.hrms-branch-tab.is-active{background:var(--navy,#101936);border-color:var(--navy,#101936);color:var(--white,#fff)}
+.hrms-branch-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:300px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line,#dce3f7);border-radius:10px;background:var(--white,#fff);box-shadow:0 10px 28px rgba(22,42,88,.16)}
+.hrms-branch-all,.hrms-branch-manager-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:var(--navy,#101936);font:inherit;font-size:12px;text-align:left}
+.hrms-branch-all{font-weight:600;color:var(--primary,#1647c8)}
+.hrms-branch-all:hover,.hrms-branch-manager-btn:hover{background:#f1f5ff}
+.hrms-branch-manager{border-top:1px solid var(--line,#dce3f7);padding-top:4px}
+.hrms-branch-manager-btn span{color:var(--mute,#66718e);font-size:11px}
+.hrms-branch-manager-btn.is-active{background:#e5edff}
+.hrms-branch-manager ul{list-style:none;margin:0;padding:0 0 4px 14px}
+.hrms-branch-manager li button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:400;color:#26365e;text-align:left}
+.hrms-branch-manager li button:hover{background:#f1f5ff;color:var(--primary,#1647c8)}
+.hrms-branch-manager li small{color:var(--mute,#66718e);font-size:11px}
+.hrms-branch-empty{padding:6px 8px;color:var(--mute,#66718e);font-size:11px}
+@media(max-width:600px){.hrms-branch-menu{position:fixed;left:12px;right:12px;top:auto;min-width:0}}
