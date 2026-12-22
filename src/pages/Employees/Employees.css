@@ -1556,23 +1556,187 @@
   gap: 6px;
 }
 
+/* ==================================================================
+   HRMS Admin: branch stack, manager cards and expandable team tables
+   ================================================================== */
+.hrms-branch-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
 
-/* Branch nav (HRMS Admin) */
-.hrms-branch-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
-.hrms-branch-item{position:relative}
-.hrms-branch-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line,#dce3f7);border-radius:9px;background:var(--white,#fff);color:var(--navy,#101936);font:inherit;font-size:13px;font-weight:600}
-.hrms-branch-tab:hover{border-color:var(--primary,#1647c8)}
-.hrms-branch-tab.is-active{background:var(--navy,#101936);border-color:var(--navy,#101936);color:var(--white,#fff)}
-.hrms-branch-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:300px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line,#dce3f7);border-radius:10px;background:var(--white,#fff);box-shadow:0 10px 28px rgba(22,42,88,.16)}
-.hrms-branch-all,.hrms-branch-manager-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:var(--navy,#101936);font:inherit;font-size:12px;text-align:left}
-.hrms-branch-all{font-weight:600;color:var(--primary,#1647c8)}
-.hrms-branch-all:hover,.hrms-branch-manager-btn:hover{background:#f1f5ff}
-.hrms-branch-manager{border-top:1px solid var(--line,#dce3f7);padding-top:4px}
-.hrms-branch-manager-btn span{color:var(--mute,#66718e);font-size:11px}
-.hrms-branch-manager-btn.is-active{background:#e5edff}
-.hrms-branch-manager ul{list-style:none;margin:0;padding:0 0 4px 14px}
-.hrms-branch-manager li button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:400;color:#26365e;text-align:left}
-.hrms-branch-manager li button:hover{background:#f1f5ff;color:var(--primary,#1647c8)}
-.hrms-branch-manager li small{color:var(--mute,#66718e);font-size:11px}
-.hrms-branch-empty{padding:6px 8px;color:var(--mute,#66718e);font-size:11px}
-@media(max-width:600px){.hrms-branch-menu{position:fixed;left:12px;right:12px;top:auto;min-width:0}}
+.hrms-branch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hrms-branch-heading {
+  margin: 0;
+  color: var(--navy, #101936);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.hrms-branch-empty {
+  margin: 0;
+  color: var(--mute, #66718e);
+  font-size: 12px;
+}
+
+.hrms-manager-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hrms-manager-card {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.1fr) minmax(0, 1.6fr) auto auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--line, #dce3f7);
+  border-radius: 12px;
+  background: var(--white, #fff);
+  box-shadow: 0 2px 9px rgba(26, 52, 112, .035);
+}
+
+.hrms-manager-person {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hrms-manager-person .hrms-employee-avatar {
+  width: 48px;
+  height: 48px;
+  flex-basis: 48px;
+}
+
+.hrms-manager-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hrms-manager-identity strong {
+  color: var(--navy, #101936);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hrms-manager-role {
+  color: var(--mute, #66718e);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.hrms-manager-identity small {
+  color: var(--mute, #66718e);
+  font-size: 11px;
+}
+
+.hrms-manager-contact {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.hrms-manager-contact .hrms-employee-contact-item {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text, #152344);
+  font-size: 12px;
+  font-weight: 300;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hrms-manager-contact .hrms-employee-contact-item:hover {
+  color: var(--primary, #1647c8);
+  text-decoration: underline;
+}
+
+.hrms-manager-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hrms-manager-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--primary, #1647c8);
+  border-radius: 8px;
+  color: var(--primary, #1647c8);
+  background: var(--white, #fff);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hrms-manager-toggle:hover,
+.hrms-manager-toggle.is-open {
+  color: var(--white, #fff);
+  background: var(--primary, #1647c8);
+}
+
+.hrms-manager-toggle-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: transform .18s ease;
+}
+
+.hrms-manager-toggle.is-open .hrms-manager-toggle-icon {
+  transform: rotate(180deg);
+}
+
+.hrms-manager-team {
+  min-width: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--primary, #1647c8);
+}
+
+@media (max-width: 1100px) {
+  .hrms-manager-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hrms-manager-contact {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+}
+
+@media (max-width: 600px) {
+  .hrms-manager-card {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .hrms-manager-team {
+    padding-left: 10px;
+  }
+}

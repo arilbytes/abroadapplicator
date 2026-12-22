@@ -4,7 +4,7 @@ import {
   EMPLOYEE_STATUS as DEFAULT_EMPLOYEES,
   EMPLOYEE_STATUSES,
   BRANCHES,
-  BRANCH_MANAGERS,
+  MANAGER_DESIGNATION,
 } from '../../data/hrms'
 import { getAccess } from '../../rbac/permissions'
 import { agentsHandledBy, enrolmentsThisMonth } from '../../selectors/employeePerformance'
@@ -152,6 +152,7 @@ const ICON_PATHS = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   chevron: <path d="m9 18 6-6-6-6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -200,6 +201,7 @@ function normaliseEmployee(employee, index) {
     role: employee.role || employee.designation || employee.position || '',
     department: employee.department || '',
     office: employee.office || employee.location || '',
+    managerId: employee.managerId || '',
     reportingTo: employee.reportingTo || employee.reportingManager || employee.manager || '',
     email: employee.email || employee.workEmail || '',
     phone: employee.phone || employee.mobile || employee.contactNumber || '',
@@ -346,26 +348,6 @@ function KpiCard({ item }) {
         {item.note && <span className="hrms-employee-kpi-note">{item.note}</span>}
       </span>
     </article>
-  )
-}
-
-function BusinessContact({ email, phone }) {
-  if (!email && !phone) return DASH
-  return (
-    <div className="hrms-employee-contact">
-      {email ? (
-        <a className="hrms-employee-contact-item hrms-employee-contact-email" href={`mailto:${email}`} title={email}>
-          <Icon name="mail" size={14} />
-          <span>{email}</span>
-        </a>
-      ) : null}
-      {phone ? (
-        <a className="hrms-employee-contact-item hrms-employee-contact-phone" href={`tel:${phone}`} title={phone}>
-          <Icon name="phone" size={14} />
-          <span>{phone}</span>
-        </a>
-      ) : null}
-    </div>
   )
 }
 
@@ -590,87 +572,6 @@ function ChatBox({ employee, messages, onSend, onClose }) {
   )
 }
 
-function BranchNav({ employees, value, onChange, onView }) {
-  const [openBranch, setOpenBranch] = useState(null)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    if (!openBranch) return
-    const down = e => { if (!ref.current?.contains(e.target)) setOpenBranch(null) }
-    const key = e => { if (e.key === 'Escape') setOpenBranch(null) }
-    document.addEventListener('mousedown', down)
-    document.addEventListener('keydown', key)
-    return () => {
-      document.removeEventListener('mousedown', down)
-      document.removeEventListener('keydown', key)
-    }
-  }, [openBranch])
-
-  const pick = (branch, manager = '') => { onChange({ branch, manager }); setOpenBranch(null) }
-
-  return (
-    <nav className="hrms-branch-nav" ref={ref} aria-label="Branches">
-      <button
-        type="button"
-        className={'hrms-branch-tab' + (value.branch === 'All' ? ' is-active' : '')}
-        onClick={() => pick('All')}
-      >
-        All Branches ({employees.length})
-      </button>
-
-      {BRANCHES.map(branch => {
-        const inBranch = employees.filter(e => e.office === branch)
-        return (
-          <div className="hrms-branch-item" key={branch}>
-            <button
-              type="button"
-              className={'hrms-branch-tab' + (value.branch === branch ? ' is-active' : '')}
-              aria-haspopup="true"
-              aria-expanded={openBranch === branch}
-              onClick={() => setOpenBranch(openBranch === branch ? null : branch)}
-            >
-              {branch} ({inBranch.length}) <span aria-hidden="true">▾</span>
-            </button>
-
-            {openBranch === branch && (
-              <div className="hrms-branch-menu" role="menu">
-                <button type="button" className="hrms-branch-all" onClick={() => pick(branch)}>
-                  All employees in {branch}
-                </button>
-                {BRANCH_MANAGERS.filter(m => m.branch === branch).map(m => {
-                  const team = inBranch.filter(e => e.reportingTo === m.name)
-                  return (
-                    <div className="hrms-branch-manager" key={m.id}>
-                      <button
-                        type="button"
-                        className={'hrms-branch-manager-btn' + (value.manager === m.name && value.branch === branch ? ' is-active' : '')}
-                        onClick={() => pick(branch, m.name)}
-                      >
-                        <strong>{m.name}</strong>
-                        <span>{team.length} {team.length === 1 ? 'member' : 'members'}</span>
-                      </button>
-                      <ul>
-                        {team.map(e => (
-                          <li key={e.id}>
-                            <button type="button" onClick={() => { onView(e); setOpenBranch(null) }}>
-                              {e.name}<small>{e.role}</small>
-                            </button>
-                          </li>
-                        ))}
-                        {!team.length && <li className="hrms-branch-empty">No employees yet</li>}
-                      </ul>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )
-      })}
-    </nav>
-  )
-}
-
 function FilterSelect({ label, allLabel, value, options, onChange }) {
   return (
     <label className="hrms-employee-select-wrap">
@@ -742,6 +643,164 @@ function EmployeeDetails({ employee, showPersonal, onClose }) {
   )
 }
 
+/* ------------------------------------------------------------------ */
+/*  Shared employee table: used by the flat list and by every manager  */
+/*  team in the HRMS Admin branch stack, so the design stays identical.*/
+/* ------------------------------------------------------------------ */
+function EmployeeTable({ cols, rows, startIndex = 0, emptyText = 'No employees match the selected filters.' }) {
+  const usesPercent = cols.some(c => typeof c.w === 'string')
+  const minWidth = usesPercent ? 900 : cols.reduce((sum, c) => sum + c.w, 0)
+
+  return (
+    <section className="hrms-employee-table-card" aria-label="Employee directory">
+      <div className="hrms-employee-table-scroll">
+        <table className="hrms-employee-table" style={{ minWidth }}>
+          <thead>
+            <tr>
+              {cols.map(c => (
+                <th key={c.id} className={`col-${c.id}`} style={{ width: c.w }}>{c.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((employee, index) => (
+              <tr key={employee.id}>
+                {cols.map(c => {
+                  const extra = typeof c.tdClass === 'function' ? c.tdClass(employee) : c.tdClass
+                  return (
+                    <td key={c.id} className={[`col-${c.id}`, c.center && 'col-center', extra].filter(Boolean).join(' ')}>
+                      {c.cell(employee, startIndex + index)}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={cols.length || 1} className="hrms-employee-empty">{emptyText}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  HRMS Admin: one card per manager, "View Team" opens their table.   */
+/* ------------------------------------------------------------------ */
+function ManagerCard({ manager, team, cols, canView, canChat, chatActive, onView, onChat }) {
+  const [open, setOpen] = useState(false)
+  const panelId = `hrms-team-${manager.id}`
+
+  return (
+    <article className="hrms-manager-block">
+      <div className="hrms-manager-card">
+        <div className="hrms-manager-person">
+          <Avatar employee={manager} />
+          <span className="hrms-manager-identity">
+            <strong>{manager.name}, <span className="hrms-manager-role">{manager.role || 'Manager'}</span></strong>
+            <small>{manager.id}</small>
+          </span>
+        </div>
+
+        <div className="hrms-manager-contact">
+          {manager.email ? (
+            <a className="hrms-employee-contact-item" href={`mailto:${manager.email}`} title={manager.email}>
+              <Icon name="mail" size={14} />
+              <span>{manager.email}</span>
+            </a>
+          ) : null}
+          {manager.phone ? (
+            <a className="hrms-employee-contact-item" href={`tel:${manager.phone}`} title={manager.phone}>
+              <Icon name="phone" size={14} />
+              <span>{manager.phone}</span>
+            </a>
+          ) : null}
+        </div>
+
+        <span className={`hrms-employee-status hrms-employee-status--${statusClass(manager.status)}`}>
+          {manager.status}
+        </span>
+
+        <div className="hrms-manager-actions">
+          {canChat && (
+            <button
+              className={`hrms-employee-icon-button${chatActive ? ' is-active' : ''}`}
+              type="button"
+              onClick={() => onChat(manager)}
+              aria-label={`Chat with ${manager.name}`}
+              title="Chat"
+            >
+              <Icon name="chat" size={16} />
+            </button>
+          )}
+          {canView && (
+            <button
+              className="hrms-employee-icon-button"
+              type="button"
+              onClick={() => onView(manager)}
+              aria-label={`View ${manager.name}`}
+              title="View manager"
+            >
+              <Icon name="eye" size={16} />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className={`hrms-manager-toggle${open ? ' is-open' : ''}`}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(value => !value)}
+        >
+          <span>View Team ({team.length})</span>
+          <span className="hrms-manager-toggle-icon"><Icon name="chevronDown" size={16} /></span>
+        </button>
+      </div>
+
+      {open && (
+        <div className="hrms-manager-team" id={panelId}>
+          <EmployeeTable cols={cols} rows={team} emptyText="No employees match the selected filters." />
+        </div>
+      )}
+    </article>
+  )
+}
+
+function BranchStack({ managers, teamsByManager, cols, canView, canChat, chatEmployeeId, onView, onChat }) {
+  return (
+    <section className="hrms-branch-stack" aria-label="Branches and managers">
+      {BRANCHES.map(branch => {
+        const branchManagers = managers.filter(manager => manager.office === branch)
+        return (
+          <div className="hrms-branch-section" key={branch}>
+            <h2 className="hrms-branch-heading">{branch}</h2>
+            {branchManagers.map(manager => (
+              <ManagerCard
+                key={manager.id}
+                manager={manager}
+                team={teamsByManager[manager.id] || []}
+                cols={cols}
+                canView={canView}
+                canChat={canChat}
+                chatActive={chatEmployeeId === manager.id}
+                onView={onView}
+                onChat={onChat}
+              />
+            ))}
+            {branchManagers.length === 0 && (
+              <p className="hrms-branch-empty">No managers in this branch yet.</p>
+            )}
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
 export default function Employees({
   role: viewerRole,
   employees: employeeRecords,
@@ -766,7 +825,6 @@ export default function Employees({
   const [chats, setChats] = useState({})
   const [salesEmployee, setSalesEmployee] = useState(null)
   const [reportsEmployee, setReportsEmployee] = useState(null)
-  const [branchSel, setBranchSel] = useState({ branch: 'All', manager: '' })
 
   const sourceRecords = Array.isArray(employeeRecords)
     ? employeeRecords
@@ -895,20 +953,29 @@ export default function Employees({
         filters.role === 'All Roles' || employee.role === filters.role
       const matchesStatus =
         filters.status === 'All Status' || employee.status === filters.status
-      const matchesBranch =
-        !access.branchNav ||
-        ((branchSel.branch === 'All' || employee.office === branchSel.branch) &&
-          (!branchSel.manager || employee.reportingTo === branchSel.manager))
 
       return (
         matchesDepartment &&
         matchesOffice &&
         matchesRole &&
-        matchesStatus &&
-        matchesBranch
+        matchesStatus
       )
     })
-  }, [employees, filters, branchSel, access.branchNav])
+  }, [employees, filters])
+
+  // HRMS Admin: managers and their (filtered) teams
+  const managers = useMemo(
+    () => employees.filter(employee => employee.role === MANAGER_DESIGNATION),
+    [employees]
+  )
+  const teamsByManager = useMemo(() => {
+    const map = {}
+    filteredEmployees.forEach(employee => {
+      if (employee.role === MANAGER_DESIGNATION || !employee.managerId) return
+      ;(map[employee.managerId] ||= []).push(employee)
+    })
+    return map
+  }, [filteredEmployees])
 
   const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
@@ -918,11 +985,6 @@ export default function Employees({
   const lastVisible = Math.min(pageStart + PAGE_SIZE, filteredEmployees.length)
   function updateFilter(key, value) {
     setFilters(previous => ({ ...previous, [key]: value }))
-    setCurrentPage(1)
-  }
-
-  function updateBranch(next) {
-    setBranchSel(next)
     setCurrentPage(1)
   }
 
@@ -1123,8 +1185,6 @@ export default function Employees({
       w: access.columnWidths[id] ?? COLUMNS[id].w,
     }))
     .filter(Boolean)
-  const usesPercent = cols.some(c => typeof c.w === 'string')
-  const tableMinWidth = usesPercent ? 900 : cols.reduce((sum, c) => sum + c.w, 0)
 
   return (
     <main className="hrms-employees-page">
@@ -1155,15 +1215,6 @@ export default function Employees({
             {visibleCards.map(item => <KpiCard key={item.id} item={item} />)}
           </div>
         </section>
-      )}
-
-      {access.branchNav && (
-        <BranchNav
-          employees={employees}
-          value={branchSel}
-          onChange={updateBranch}
-          onView={setActiveEmployee}
-        />
       )}
 
       <section className="hrms-employee-toolbar" aria-label="Employee filters">
@@ -1205,26 +1256,28 @@ export default function Employees({
           />
         </div>
 
-        <div className="hrms-employee-view-toggle" role="group" aria-label="Choose employee view">
-          <button
-            type="button"
-            className={viewMode === 'list' ? 'is-active' : ''}
-            onClick={() => setViewMode('list')}
-            aria-label="List view"
-            aria-pressed={viewMode === 'list'}
-          >
-            <Icon name="list" size={20} />
-          </button>
-          <button
-            type="button"
-            className={viewMode === 'grid' ? 'is-active' : ''}
-            onClick={() => setViewMode('grid')}
-            aria-label="Grid view"
-            aria-pressed={viewMode === 'grid'}
-          >
-            <Icon name="grid" size={19} />
-          </button>
-        </div>
+        {!access.branchNav && (
+          <div className="hrms-employee-view-toggle" role="group" aria-label="Choose employee view">
+            <button
+              type="button"
+              className={viewMode === 'list' ? 'is-active' : ''}
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+            >
+              <Icon name="list" size={20} />
+            </button>
+            <button
+              type="button"
+              className={viewMode === 'grid' ? 'is-active' : ''}
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+            >
+              <Icon name="grid" size={19} />
+            </button>
+          </div>
+        )}
       </section>
 
       {notice && (
@@ -1236,41 +1289,19 @@ export default function Employees({
         </div>
       )}
 
-      {viewMode === 'list' ? (
-        <section className="hrms-employee-table-card" aria-label="Employee directory">
-          <div className="hrms-employee-table-scroll">
-            <table className="hrms-employee-table" style={{ minWidth: tableMinWidth }}>
-              <thead>
-                <tr>
-                  {cols.map(c => (
-                    <th key={c.id} className={`col-${c.id}`} style={{ width: c.w }}>{c.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pageEmployees.map((employee, index) => (
-                  <tr key={employee.id}>
-                    {cols.map(c => {
-                      const extra = typeof c.tdClass === 'function' ? c.tdClass(employee) : c.tdClass
-                      return (
-                        <td key={c.id} className={[`col-${c.id}`, c.center && 'col-center', extra].filter(Boolean).join(' ')}>
-                          {c.cell(employee, pageStart + index)}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                ))}
-                {pageEmployees.length === 0 && (
-                  <tr>
-                    <td colSpan={cols.length || 1} className="hrms-employee-empty">
-                      No employees match the selected filters.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      {access.branchNav ? (
+        <BranchStack
+          managers={managers}
+          teamsByManager={teamsByManager}
+          cols={cols}
+          canView={access.can('view')}
+          canChat={access.can('chat')}
+          chatEmployeeId={chatEmployee?.id}
+          onView={setActiveEmployee}
+          onChat={openChat}
+        />
+      ) : viewMode === 'list' ? (
+        <EmployeeTable cols={cols} rows={pageEmployees} startIndex={pageStart} />
       ) : (
         <section className="hrms-employee-grid-view" aria-label="Employee cards">
           {pageEmployees.map(employee => (
@@ -1308,56 +1339,58 @@ export default function Employees({
         </section>
       )}
 
-      <footer className="hrms-employee-pagination">
-        <span className="hrms-employee-pagination-summary">
-          Showing {firstVisible}–{lastVisible} of {filteredEmployees.length} employees
-        </span>
-        <div className="hrms-employee-pagination-controls">
-          <button
-            type="button"
-            className="hrms-employee-page-button"
-            disabled={safePage === 1}
-            onClick={() => setCurrentPage(1)}
-            aria-label="First page"
-          >
-            «
-          </button>
-          {pageNumbers.map(page => (
+      {!access.branchNav && (
+        <footer className="hrms-employee-pagination">
+          <span className="hrms-employee-pagination-summary">
+            Showing {firstVisible}–{lastVisible} of {filteredEmployees.length} employees
+          </span>
+          <div className="hrms-employee-pagination-controls">
             <button
               type="button"
-              key={page}
-              className={`hrms-employee-page-button${safePage === page ? ' is-active' : ''}`}
-              onClick={() => setCurrentPage(page)}
-              aria-current={safePage === page ? 'page' : undefined}
+              className="hrms-employee-page-button"
+              disabled={safePage === 1}
+              onClick={() => setCurrentPage(1)}
+              aria-label="First page"
             >
-              {page}
+              «
             </button>
-          ))}
-          <button
-            type="button"
-            className="hrms-employee-page-button"
-            disabled={safePage === totalPages}
-            onClick={() => setCurrentPage(page => Math.min(page + 1, totalPages))}
-            aria-label="Next page"
-          >
-            <Icon name="chevron" size={17} />
-          </button>
-        </div>
-        <label className="hrms-employee-go-to">
-          <span>Go to:</span>
-          <input
-            type="number"
-            min="1"
-            max={totalPages}
-            value={safePage}
-            onChange={event => {
-              const nextPage = Number(event.target.value)
-              if (nextPage >= 1 && nextPage <= totalPages) setCurrentPage(nextPage)
-            }}
-            aria-label="Go to page number"
-          />
-        </label>
-      </footer>
+            {pageNumbers.map(page => (
+              <button
+                type="button"
+                key={page}
+                className={`hrms-employee-page-button${safePage === page ? ' is-active' : ''}`}
+                onClick={() => setCurrentPage(page)}
+                aria-current={safePage === page ? 'page' : undefined}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="hrms-employee-page-button"
+              disabled={safePage === totalPages}
+              onClick={() => setCurrentPage(page => Math.min(page + 1, totalPages))}
+              aria-label="Next page"
+            >
+              <Icon name="chevron" size={17} />
+            </button>
+          </div>
+          <label className="hrms-employee-go-to">
+            <span>Go to:</span>
+            <input
+              type="number"
+              min="1"
+              max={totalPages}
+              value={safePage}
+              onChange={event => {
+                const nextPage = Number(event.target.value)
+                if (nextPage >= 1 && nextPage <= totalPages) setCurrentPage(nextPage)
+              }}
+              aria-label="Go to page number"
+            />
+          </label>
+        </footer>
+      )}
 
       {access.can('view') && (
         <EmployeeDetails

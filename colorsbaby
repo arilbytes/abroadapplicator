@@ -179,4 +179,61 @@ I want these addition/changes in the current chatbox while preserving the curren
 decrease the size of the logo to 30%, decrease the spacing between logos to 40%, change the angle from 120 degree to 90 
 <div>
 
+These fields will stay in pair : 
+10th
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+12th
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+Undergraduate (UG)
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+Post-Graduate (PG)
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
 <div>
+
+Your goal is to tell me which files to alter inorder to achieve these changes in UniProgSearch 
+```markdown
+In the Eligibily Div under the Student's State dropdown there are the field I want to change :
+These fields will stay in pair : 
+10th
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+12th
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+Undergraduate (UG)
+ Passing Year      Grade
+(Input Field)  (Input Field)
+
+Post-Graduate (PG)
+ Passing Year      Grade
+(Input Field)  (Input Field).
+
+Now below these pairs
+Language proficiency Certification dropdown button
+consists of : 1) I don't have this 2) IELTS 3) TOEFL 4) PTE 5) DET 6) I will provide this later
+
+**Tuition Fees Range Slider** 
+
+1. Add a horizontal dual-handle range slider with a minimum value of **0** and a maximum value of **100K**.
+2. The user should be able to drag both circular handles to select a minimum and maximum tuition fee range.
+3. Display the currently selected minimum and maximum values in small labels above their respective handles.
+4. Show scale markings below the slider at intervals of 25K (0, 25K, 50K, 75K, 100K).
+5. Add a checkbox labelled **"Above 100K"** below the slider. When selected, it should allow users to filter universities with tuition fees exceeding 100K.
+6. Keep the slider, handles, labels, and checkbox visually consistent with the existing UI design.
+
+**Important:** The slider should be interactive, and the selected minimum/maximum values and checkbox state should be accessible to the filtering logic. Maintain a clean, compact layout similar to the reference image. Do not disturb the existing page structure or styling of other components.
+```
+
+```markdown
+The first look of the slider is good but fix These Major problems in slider : 1) Slider is not smooth to move, it should move like butter 2) When I'm sliding it from 0 dollar as soon as it reaches 18k dollar it's taking me at the top of eligibility div which is not definetly not good the user experience should be top notch 3) Find the easiest way to switch/automatically detect the currency for the slider tell me your plan and only then process with the coding part.
+```

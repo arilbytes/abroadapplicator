@@ -15,30 +15,76 @@ export const ANNOUNCEMENTS = [
 
 export const EMPLOYEE_STATUSES = ['Active PIP', 'Leave', 'Resignated', 'Blocked / Suspended', 'Notice Period']
 
-// Branch navigation options. Keep these in sync with employee.office and employee.reportingTo.
-export const BRANCHES = ['Delhi - NSP', 'Delhi - South X', 'Mumbai', 'Pune']
-export const BRANCH_MANAGERS = [
-  { id: 'delhi-nsp-isha', branch: 'Delhi - NSP', name: 'Isha Rao' },
-  { id: 'delhi-nsp-pooja', branch: 'Delhi - NSP', name: 'Pooja Jain' },
-  { id: 'delhi-southx-neha', branch: 'Delhi - South X', name: 'Neha Kapoor' },
-  { id: 'mumbai-isha', branch: 'Mumbai', name: 'Isha Rao' },
-  { id: 'pune-pooja', branch: 'Pune', name: 'Pooja Jain' },
-]
+// Branches and designations (used by the HRMS Admin branch stack).
+// A manager is a normal record below with designation 'Manager'. Every other employee points to
+// their manager through `managerId` (later a foreign key to the users table).
+export const BRANCHES = ['Delhi NSP Branch', 'Delhi South X Branch', 'Chhattisgarh Branch']
+export const DESIGNATIONS = ['Manager', 'RM', 'HR', 'SDE']
+export const MANAGER_DESIGNATION = 'Manager'
 
 // Profile photos: Unsplash portraits, cropped square around the face.
 const photo = id => `https://images.unsplash.com/${id}?w=160&h=160&fit=crop&crop=faces&auto=format&q=80`
 
-// Field guide (all read by roles/hrms/Employees/Employees.jsx):
-//   designation      -> "Role" column            office / reportingTo -> shown in "View details" + Office filter
-//   email / phone    -> "Contact" column         personalEmail / personalPhone -> "Personal Contact" column
-//   joiningDate      -> YYYY-MM-DD               address -> "View details"
+// Field guide (all read by pages/Employees/Employees.jsx):
+//   designation      -> "Designation" column      office (= branch) -> branch stack, details modal, filters
+//   managerId        -> id of the manager record this person reports to (managers have none)
+//   reportingTo      -> manager's name, shown in "View details"
+//   email / phone    -> "Email" / "Phone Number"  personalEmail / personalPhone -> details modal
+//   joiningDate      -> YYYY-MM-DD                address -> "View details"
 //   avatar           -> image URL (empty = initials)
 //   kycStatus / pccStatus -> 'Verified' | 'Pending' | 'Not submitted'  ('Pending' and 'Not submitted' feed the KYC / PCC Pending cards)
 //   warningStatus    -> any text; a non-empty value feeds the Warning Period card
 export const EMPLOYEE_STATUS = [
+  // ---------------- Managers ----------------
   {
-    id: 'EMP-1042', name: 'Karan Mehta', department: 'Operations', designation: 'Executive',
-    office: 'Delhi - NSP', reportingTo: 'Isha Rao',
+    id: 'EMP-2001', name: 'Shabana Ji', department: 'Management', designation: 'Manager',
+    office: 'Delhi NSP Branch', reportingTo: '',
+    email: 'isha.rao@jcg.com', phone: '+91 98101 11001',
+    personalEmail: 'isha.rao.personal@gmail.com', personalPhone: '+91 98101 22001',
+    address: 'E-12, Pitampura, New Delhi 110034',
+    joiningDate: '2019-03-11',
+    avatar: photo('photo-1573496359142-b8d87734a5a2'),
+    kycStatus: 'Verified', pccStatus: 'Verified', warningStatus: '',
+    status: 'Active', updated: '2026-11-10',
+  },
+  {
+    id: 'EMP-2002', name: 'Anil Kulkarni', department: 'Management', designation: 'Manager',
+    office: 'Delhi NSP Branch', reportingTo: '',
+    email: 'anil.kulkarni@jcg.com', phone: '+91 98101 11002',
+    personalEmail: 'anil.kulkarni.personal@gmail.com', personalPhone: '+91 98101 22002',
+    address: 'F-8, Rohini Sector 7, New Delhi 110085',
+    joiningDate: '2019-07-22',
+    avatar: photo('photo-1519085360753-af0119f7cbe7'),
+    kycStatus: 'Verified', pccStatus: 'Verified', warningStatus: '',
+    status: 'Active', updated: '2026-11-11',
+  },
+  {
+    id: 'EMP-2003', name: 'Sunita Bhat', department: 'Management', designation: 'Manager',
+    office: 'Delhi South X Branch', reportingTo: '',
+    email: 'sunita.bhat@jcg.com', phone: '+91 98101 11003',
+    personalEmail: 'sunita.bhat.personal@gmail.com', personalPhone: '+91 98101 22003',
+    address: 'G-21, Saket, New Delhi 110017',
+    joiningDate: '2020-01-06',
+    avatar: photo('photo-1580489944761-15a19d654956'),
+    kycStatus: 'Verified', pccStatus: 'Verified', warningStatus: '',
+    status: 'Active', updated: '2026-11-12',
+  },
+  {
+    id: 'EMP-2004', name: 'Rahul Khanna', department: 'Management', designation: 'Manager',
+    office: 'Chhattisgarh Branch', reportingTo: '',
+    email: 'rahul.khanna@jcg.com', phone: '+91 98101 11004',
+    personalEmail: 'rahul.khanna.personal@gmail.com', personalPhone: '+91 98101 22004',
+    address: '5, Civil Lines, Raipur, Chhattisgarh 492001',
+    joiningDate: '2020-09-14',
+    avatar: photo('photo-1506794778202-cad84cf45f1d'),
+    kycStatus: 'Verified', pccStatus: 'Pending', warningStatus: '',
+    status: 'Active', updated: '2026-11-13',
+  },
+
+  // ---------------- Employees ----------------
+  {
+    id: 'EMP-1042', name: 'Karan Mehta', department: 'Operations', designation: 'RM',
+    office: 'Delhi NSP Branch', managerId: 'EMP-2001', reportingTo: 'Isha Rao',
     email: 'karan.mehta@jcg.com', phone: '+91 98110 24567',
     personalEmail: 'karan.mehta92@gmail.com', personalPhone: '+91 99710 33821',
     address: 'B-47, Sector 15, Faridabad, Haryana 121007',
@@ -48,8 +94,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Active PIP', updated: '2026-11-18',
   },
   {
-    id: 'EMP-1051', name: 'Rohan Das', department: 'Applications', designation: 'Senior Executive',
-    office: 'Delhi - South X', reportingTo: 'Neha Kapoor',
+    id: 'EMP-1051', name: 'Rohan Das', department: 'Applications', designation: 'RM',
+    office: 'Delhi South X Branch', managerId: 'EMP-2003', reportingTo: 'Sunita Bhat',
     email: 'rohan.das@jcg.com', phone: '+91 98730 11942',
     personalEmail: 'rohandas.work@gmail.com', personalPhone: '+91 88265 70418',
     address: 'C-212, Lajpat Nagar II, New Delhi 110024',
@@ -59,8 +105,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Leave', updated: '2026-11-25',
   },
   {
-    id: 'EMP-1033', name: 'Neha Kapoor', department: 'Counselling', designation: 'Team Lead',
-    office: 'Mumbai', reportingTo: 'Isha Rao',
+    id: 'EMP-1033', name: 'Neha Kapoor', department: 'Counselling', designation: 'HR',
+    office: 'Chhattisgarh Branch', managerId: 'EMP-2004', reportingTo: 'Rahul Khanna',
     email: 'neha.kapoor@jcg.com', phone: '+91 98200 55174',
     personalEmail: 'neha.kapoor.mum@gmail.com', personalPhone: '+91 97022 48630',
     address: '14, Hill Road, Bandra West, Mumbai, Maharashtra 400050',
@@ -70,8 +116,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Notice Period', updated: '2026-11-12',
   },
   {
-    id: 'EMP-1027', name: 'Amit Saini', department: 'Verification', designation: 'Executive',
-    office: 'Pune', reportingTo: 'Pooja Jain',
+    id: 'EMP-1027', name: 'Amit Saini', department: 'Verification', designation: 'SDE',
+    office: 'Delhi NSP Branch', managerId: 'EMP-2002', reportingTo: 'Anil Kulkarni',
     email: 'amit.saini@jcg.com', phone: '+91 98904 76253',
     personalEmail: 'amitsaini.pune@gmail.com', personalPhone: '+91 95520 19087',
     address: 'Flat 6B, Kalyani Nagar, Pune, Maharashtra 411006',
@@ -81,8 +127,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Resignated', updated: '2026-10-30',
   },
   {
-    id: 'EMP-1064', name: 'Kiran Patel', department: 'Sales', designation: 'Associate',
-    office: 'Delhi - NSP', reportingTo: 'Pooja Jain',
+    id: 'EMP-1064', name: 'Kiran Patel', department: 'Sales', designation: 'HR',
+    office: 'Delhi NSP Branch', managerId: 'EMP-2001', reportingTo: 'Isha Rao',
     email: 'kiran.patel@jcg.com', phone: '+91 98189 30462',
     personalEmail: 'kiranpatel.sales@gmail.com', personalPhone: '+91 70420 66153',
     address: 'H-31, Rohini Sector 9, New Delhi 110085',
@@ -92,8 +138,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Blocked / Suspended', updated: '2026-11-21',
   },
   {
-    id: 'EMP-1070', name: 'Rekha Menon', department: 'Applications', designation: 'Executive',
-    office: 'Delhi - South X', reportingTo: 'Neha Kapoor',
+    id: 'EMP-1070', name: 'Rekha Menon', department: 'Applications', designation: 'SDE',
+    office: 'Delhi South X Branch', managerId: 'EMP-2003', reportingTo: 'Sunita Bhat',
     email: 'rekha.menon@jcg.com', phone: '+91 98715 84026',
     personalEmail: 'rekha.menon.k@gmail.com', personalPhone: '+91 99533 27740',
     address: 'D-9, Sector 62, Noida, Uttar Pradesh 201309',
@@ -103,8 +149,8 @@ export const EMPLOYEE_STATUS = [
     status: 'Active PIP', updated: '2026-11-09',
   },
   {
-    id: 'EMP-1058', name: 'Nitin Verma', department: 'Operations', designation: 'Associate',
-    office: 'Delhi - NSP', reportingTo: 'Isha Rao',
+    id: 'EMP-1058', name: 'Nitin Verma', department: 'Operations', designation: 'RM',
+    office: 'Delhi NSP Branch', managerId: 'EMP-2002', reportingTo: 'Anil Kulkarni',
     email: 'nitin.verma@jcg.com', phone: '+91 98999 42318',
     personalEmail: 'nitinverma.ops@gmail.com', personalPhone: '+91 81302 95547',
     address: 'A-18, Vasundhara Enclave, New Delhi 110096',

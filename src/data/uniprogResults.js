@@ -3,8 +3,15 @@
 // Program:    { id, name, status, intakes, months, currency, tuition, fee }
 
 export const DEMO_STUDENTS = ['Rahul Sharma', 'Priya Nair', 'Aman Gupta', 'Sneha Iyer', 'Vikram Singh']
-export const QUALIFICATIONS = ['12th / High School', 'Diploma', "Bachelor's Degree", "Master's Degree"]
-export const GRADING_SYSTEMS = ['Percentage', 'CGPA (out of 10)', 'CGPA (out of 4)', 'Grade (A to F)']
+export const EDUCATION_LEVELS = [
+  { key: 'tenth', label: '10th' },
+  { key: 'twelfth', label: '12th' },
+  { key: 'ug', label: 'Undergraduate (UG)' },
+  { key: 'pg', label: 'Post-Graduate (PG)' },
+]
+export const LANGUAGE_PROFICIENCY = ["I don't have this", 'IELTS', 'TOEFL', 'PTE', 'DET', 'I will provide this later']
+export const TUITION_MAX = 100000
+export const TUITION_STEP = 1000
 export const SORT_OPTIONS = ['Featured', 'Tuition: Low to High', 'Tuition: High to Low', 'Ranking']
 
 export const TAGS = {
